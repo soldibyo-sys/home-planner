@@ -205,9 +205,11 @@ let seen=today();document.addEventListener('visibilitychange',()=>{if(document.h
 function login(msg=''){
  $('#app').innerHTML=`<main class="login"><form id="login"><h1>우리집 방학 계획</h1><p>가족 비밀번호를 넣으면 이 기기에서는 계속 열려 있어요.</p>
  <input type="text" name="username" autocomplete="username" value="family" hidden>
- <label for="pw">가족 비밀번호</label><input id="pw" type="password" autocomplete="current-password" required>
+ <label for="pw">가족 비밀번호</label><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+ <label class="show"><input type="checkbox" id="show"> 비밀번호 보기</label>
  <button type="submit">들어가기</button><p id="err" role="alert"></p></form>${ART}</main>`;
  $('#err').textContent=msg;
+ $('#show').addEventListener('change',e=>{$('#pw').type=e.target.checked?'text':'password'});
  $('#login').addEventListener('submit',async e=>{
   e.preventDefault();const b=$('#login button');b.disabled=true;$('#err').textContent='';
   const{error}=await sb.auth.signInWithPassword({email:CONFIG.email,password:$('#pw').value});
