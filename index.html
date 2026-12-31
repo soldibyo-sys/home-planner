@@ -91,6 +91,11 @@ button.cell{cursor:pointer}
 .cell.got .spot{border:0}.cell.got svg{width:100%;height:100%}.cell.now .spot{border:3px solid currentColor;background:var(--bg)}.cell.miss .spot{border-style:solid}.cell.off .spot,.cell.next .spot{opacity:.6;font-weight:500}
 .cell[aria-expanded=true] .spot{outline:3px solid currentColor;outline-offset:2px}
 .full{background:var(--sun);color:var(--sunink);border-radius:18px;padding:18px;margin-bottom:16px}.full:empty{display:none}
+#yay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center;background:#1d1210f0;color:#fff;overflow:hidden;cursor:pointer}
+#yay .hero-stk,#yay p{position:relative;z-index:1}#yay .hero-stk{width:min(56vmin,300px)}#yay .hero-stk svg{display:block;width:100%}#yay .big{font-size:clamp(52px,16vmin,92px);color:#ffd84a;margin-top:14px}#yay .who{font-size:19px;font-weight:700}
+#yay .fly{position:absolute;left:50%;top:44%}#yay i{position:absolute;width:34px;height:34px;margin:-17px;transform:translate(var(--x),var(--y)) rotate(var(--r))}#yay.all{background:#8f4508f2}
+@media(prefers-reduced-motion:no-preference){#yay{animation:yin .2s both}#yay .hero-stk{animation:yhero .8s cubic-bezier(.2,1.5,.4,1) both,ywag .5s .85s ease-in-out 4 alternate}#yay .big{animation:ypop .5s .35s cubic-bezier(.2,1.8,.4,1) both}#yay .who{animation:yin .3s .7s both}#yay i{animation:yfly 2.2s calc(.25s + var(--d)) cubic-bezier(.1,.8,.3,1) both}
+@keyframes yin{from{opacity:0}}@keyframes yhero{from{transform:scale(.1) rotate(-200deg)}70%{transform:scale(1.25) rotate(8deg)}}@keyframes ywag{from{transform:rotate(0)}30%{transform:rotate(-9deg) scale(1.05)}to{transform:rotate(9deg) scale(1.05)}}@keyframes ypop{from{transform:scale(0)}}@keyframes yfly{from{transform:scale(0);opacity:0}25%{opacity:1}75%{opacity:1}to{transform:translate(var(--x),calc(var(--y) + 9vmin)) rotate(calc(var(--r) + 120deg));opacity:0}}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{transform:scale(2.2) rotate(-24deg);opacity:0}}}
 </style></head><body>
 <div id="app"></div><div id="msg" role="status"></div>

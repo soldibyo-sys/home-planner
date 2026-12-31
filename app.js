@@ -164,27 +164,43 @@ const board=()=>{const days=DAYS.filter(x=>x.d.getMonth()+1==smo),n=month(sk,smo
  <div class="grid">${[...D].map(d=>`<span class="wd">${d}</span>`).join('')}${days.map(x=>{const c=done(x.id,sk),y=got(x,sk),a=`data-cell="${x.id}"`;
  return x.off?`<span class="cell off"><span class="spot">쉼</span>${x.md}</span>`:y?`<button type="button" class="cell got" ${a} aria-expanded="${sel==x.id}" aria-label="${x.md} ${STK[pick(x.id,sk)??DAYS.indexOf(x)%6].n} 스티커, 눌러서 바꾸기"><span class="spot">${art(x.id,sk)}</span>${x.md}</button>`
  :x.id>t?`<span class="cell next"><span class="spot"></span>${x.md}</span>`:`<button type="button" class="cell ${x.id==t?'now':'miss'}" ${a} aria-label="${x.md} ${T.length}개 중 ${c}개 했어요, 눌러서 할 일 보기"><span class="spot">${c}/${T.length}</span>${x.id==t?'오늘':x.md}</button>`}).join('')}</div>${sel&&got(DAYS.find(x=>x.id==sel),sk)?`<div class="won"><b>${DAYS.find(x=>x.id==sel).md} 스티커 바꾸기</b>${picks(sel,sk)}</div>`:''}`};
+/* ── 축하: 이 기기에서 마지막 체크를 눌렀을 때만 ── */
+let tap=false,mute=load('-mute',false),ctx=null,yt;
+document.addEventListener('change',e=>{if(e.target.dataset?.k&&e.target.checked){tap=true;setTimeout(()=>tap=false)}});
+/* 효과음은 파일 없이 만든다: [음 높이, 시작(초), 길이(초)] */
+const play=a=>{if(mute)return;try{ctx??=new(self.AudioContext||self.webkitAudioContext)();ctx.resume();const t0=ctx.currentTime+.03;
+ for(const[f,t,d]of a)for(const[h,v]of[[1,.2],[2,.05]]){const n=ctx.createOscillator(),v0=ctx.createGain(),t1=t0+t;n.type='triangle';n.frequency.value=f*h;
+  v0.gain.setValueAtTime(.0001,t1);v0.gain.exponentialRampToValueAtTime(v,t1+.015);v0.gain.exponentialRampToValueAtTime(.0001,t1+d);n.connect(v0).connect(ctx.destination);n.start(t1);n.stop(t1+d+.02)}}catch{}};
+const DING=[[523,0,.25],[659,.11,.25],[784,.22,.25],[1047,.33,.7],[1568,.5,.5],[2093,.6,.6]],
+ FAN=[[523,0,.18],[523,.15,.18],[523,.3,.18],[784,.45,.5],[659,.85,.25],[784,1.05,.25],[1047,1.25,1.2],[784,1.25,1.2],[1319,1.25,1.2],[2093,1.5,.8]],TICK=[[880,0,.12],[1319,.07,.18]];
+const hush=()=>{clearTimeout(yt);$('#yay')?.remove()};
+const paw=c=>`<svg viewBox="0 0 40 40" aria-hidden="true">${o(20,27,10,c,8)+o(7,18,4,c,5)+o(15,9,4,c,5)+o(25,9,4,c,5)+o(33,18,4,c,5)}</svg>`;
+const cheer=(k,s,full)=>{hush();const e=document.createElement('div'),cs=['#f7932b','#ff7a9a','#ffc62e','#5c8cf0','#4fb573','#c86ad4'];e.id='yay';e.setAttribute('role','status');if(full)e.className='all';
+ e.innerHTML=`<div class="fly" aria-hidden="true">${[...Array(full?28:16)].map((_,i,a)=>{const r=i/a.length*6.283+.2,d=30+i%3*9;return `<i style="--x:${(Math.cos(r)*d).toFixed(1)}vmin;--y:${(Math.sin(r)*d*1.25).toFixed(1)}vmin;--r:${i*47%360}deg;--d:${i%4*60}ms">${paw(cs[i%6])}</i>`}).join('')}</div><div class="hero-stk">${s}</div><p class="big">수고했어!</p><p class="who"></p>`;
+ $('.who',e).textContent=KID[k].n+(full?', '+full:', 정말 멋지게 해냈어요');document.body.append(e);play(full?FAN:DING);yt=setTimeout(hush,full?5200:3400);e.addEventListener('click',hush)};
+addEventListener('keydown',e=>{if(e.key=='Escape')hush()});addEventListener('hashchange',hush);
 /* sync()가 부를 때마다 화면의 스티커 자리를 다시 채운다 */
 function stick(){
  $$('[data-won]').forEach(e=>{const[k,...r]=e.dataset.won.split('_'),id=r[0],x=DAYS.find(q=>q.id==id),y=got(x,k),key=k+id,m=x.d.getMonth()+1,left=studyDays(m).length-month(k,m);
   const fresh=y&&had[key]===false;had[key]=y;
   set(e,y?`<div class="top"><span class="art">${art(id,k)}</span><span><b>오늘 공부 끝! 스티커 1장</b><span class="sub">${left?`${m}월 선물까지 ${left}장 남았어요.`:`${m}월 스티커를 다 모았어요!`}</span></span></div>${picks(id,k)}<a href="#stickers" data-go="${k}" data-m="${m}">스티커판 보기</a>`.replace('오늘',id==today()?'오늘':x.md):x.id>today()&&done(id,k)==T.length?`<span class="sub">${x.md}이 되면 스티커가 붙어요.</span>`:'');
-  if(fresh)$('.art',e)?.classList.add('pop')});
+  if(fresh){$('.art',e)?.classList.add('pop');if(tap)cheer(k,art(id,k),left?'':`${m}월 스티커를 다 모았어요!`)}});
  $$('[data-board]').forEach(e=>set(e,board()));
  $$('[data-full]').forEach(e=>{const f=month(sk,smo)==studyDays(smo).length,gift=(S.notes[`gift-${sk}-${smo}`]||'').trim();
   e.textContent='';e._h=null;if(f){const h=document.createElement('h2'),p=document.createElement('p');h.textContent=`${KID[sk].n}, ${smo}월 스티커를 다 모았어요!`;p.textContent=gift?`약속한 선물: ${gift}`:'부모님과 선물을 정해 보세요.';e.append(h,p)}});
  $$('[data-stk]').forEach(e=>e.textContent=Object.keys(KID).map(k=>`${KID[k].n} ${total(k)}장`).join(' · '))}
 TOP.stickers=['칭찬스티커','<span data-stk></span>'];
 V.stickers=()=>{if(!KID[sk])sk='kid1';smo??=DAYS[cur()].d.getMonth()+1;const s=(a,on,w)=>`<div class="seg">${a.map(([v,t])=>`<button type="button" data-${w}="${v}" aria-pressed="${v==on}">${t}</button>`).join('')}</div>`,n=`gift-${sk}-${smo}`;
- return s(Object.entries(KID).map(([k,c])=>[k,c.n]),sk,'skid')+s(months().map(m=>[m,m+'월']),smo,'smo')+`<div class="full" data-full role="status"></div><div class="two"><section class="card board ${KID[sk].c}" data-board></section><section class="card"><h3>${smo}월 선물</h3><p>${smo}월 스티커 ${studyDays(smo).length}장을 다 모으면 받을 선물이에요.</p><textarea id="${n}" data-n="${n}" rows="2" aria-label="${KID[sk].n} ${smo}월 선물" placeholder="예: 갖고 싶은 책, 놀이공원 가기"></textarea><h3 style="margin-top:20px">모으는 방법</h3><p>하루 공부 4가지를 다 체크하면 스티커가 1장 생겨요. 못 한 날은 나중에 마저 하면 그날 스티커를 받을 수 있어요.</p><p style="margin-top:8px">5장 모을 때마다 새 스티커가 2가지씩 열려요.</p></section></div>`};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pick],[data-cell],[data-skid],[data-smo],[data-go]');if(!b)return;const d=b.dataset;
- if(d.pick)return put('notes',`stk-${d.id}-${d.kid}`,d.pick),sync();
+ return s(Object.entries(KID).map(([k,c])=>[k,c.n]),sk,'skid')+s(months().map(m=>[m,m+'월']),smo,'smo')+`<div class="full" data-full role="status"></div><div class="two"><section class="card board ${KID[sk].c}" data-board></section><section class="card"><h3>${smo}월 선물</h3><p>${smo}월 스티커 ${studyDays(smo).length}장을 다 모으면 받을 선물이에요.</p><textarea id="${n}" data-n="${n}" rows="2" aria-label="${KID[sk].n} ${smo}월 선물" placeholder="예: 갖고 싶은 책, 놀이공원 가기"></textarea><h3 style="margin-top:20px">모으는 방법</h3><p>하루 공부 4가지를 다 체크하면 스티커가 1장 생겨요. 못 한 날은 나중에 마저 하면 그날 스티커를 받을 수 있어요.</p><p style="margin-top:8px">5장 모을 때마다 새 스티커가 2가지씩 열려요.</p><div class="seg" style="margin:16px 0 0"><button type="button" data-mute="1" aria-pressed="${!mute}">${mute?'효과음 꺼짐':'효과음 켜짐'}</button></div></section></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mute],[data-pick],[data-cell],[data-skid],[data-smo],[data-go]');if(!b)return;const d=b.dataset;
+ if(d.pick){put('notes',`stk-${d.id}-${d.kid}`,d.pick);sync();$(`[data-won="${d.kid}_${d.id}"] .art, [data-cell="${d.id}"] .spot`)?.classList.add('pop');play(TICK);return}
+ if(d.mute){mute=!mute;store('-mute',mute);b.setAttribute('aria-pressed',!mute);b.textContent=mute?'효과음 꺼짐':'효과음 켜짐';if(!mute)play(DING);return}
  if(d.go){sk=d.go;smo=+d.m;sel=null;return}
  if(d.cell){if(got(DAYS.find(x=>x.id==d.cell),sk)){sel=sel==d.cell?null:d.cell;return stick()}
   stickers.jump=d.cell;location.hash='#today';return}
  if(d.skid){sk=d.skid;store('-kid',sk)}else smo=+d.smo;
  sel=null;flush();draw();$(d.skid?`[data-skid="${sk}"]`:`[data-smo="${smo}"]`)?.focus({preventScroll:true})});
-return{stick,jump:null,STK}})();
+return{stick,jump:null}})();
 function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART}</header>
 <div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div>
 <main class="wrap"><section class="group"><h2>공부</h2><div class="tiles five">${EDU.map(tile).join('')}</div></section><section class="group"><h2>식단</h2><div class="tiles">${FOOD.map(tile).join('')}</div></section></main><footer class="wrap">${P0.foot}</footer>`}
