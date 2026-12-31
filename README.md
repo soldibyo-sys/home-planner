@@ -1,0 +1,8 @@
+# home-planner
+
+가족용 방학 계획 앱. 빌드 단계가 없는 정적 페이지이고, 데이터는 Supabase에 있다.
+
+- 이 저장소는 공개다. 이름, 일정, 비밀번호는 커밋하지 않는다. 계획 내용은 `family_plan` 테이블에만 둔다.
+- `app.js`: 화면과 저장. `config.js`: 공개돼도 되는 주소와 publishable key. `vendor/supabase.js`: supabase-js 2.120.1.
+- 체크와 메모는 `family_state (kind, key, value)`에 저장한다. `checks`는 true/false, `notes`는 5000자 이하 글자.
+- `schema.sql`: 테이블과 접근 규칙.
