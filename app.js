@@ -415,7 +415,7 @@ return{paint,busy:()=>!!(game||bell||$('#gm')||Object.keys(tm).length),hear:()=>
 /* ───────── 게임 ─────────
    게임 내용은 공개하지 않는다. family_games 테이블에 두고 로그인한 뒤에만 받아 온다.
    화면 가득 띄우지만 앱은 뒤에 그대로 있어서 타이머와 저장이 계속된다. */
-const PLAY=['game','door','pull','dragon'];
+const PLAY=['game','door','pull','dragon','pyemun'];
 const arcade=(()=>{
 /* true면 오늘 공부를 다 체크한 아이만 열 수 있다. 공부가 없는 날은 늘 열린다. */
 const AFTER_STUDY=false;
@@ -438,16 +438,17 @@ const show=()=>{const k=location.hash.slice(1);let e=$('#gm');if(!PLAY.includes(
  const d=document.createElement('div');d.id='gm';d.dataset.g=k;d.innerHTML=`<header class="bar"><div class="wrap">${$('#app .home').outerHTML}<h2>${TOP[k][0]}</h2></div></header><div class="ld"><p role="status"></p><button type="button" class="main" hidden>다시 불러오기</button></div>`;
  document.body.append(d);$('button',d).addEventListener('click',()=>fill(d,k));fill(d,k)};
 const gate=()=>Object.entries(KID).map(([k,c])=>{const n=stickers.done(day().id,k),y=n==T.length;return `<section class="card ${c.c}"><h3><span class="${c.c}c">${c.n}</span><span class="cnt">${n}/${T.length}</span></h3><p>${y?'오늘 공부 끝! 이제 놀 수 있어요.':`${T.length-n}가지만 더 하면 열려요.`}</p><div class="acts">${y?'<button type="button" class="main" data-play="1">게임 하기</button>':'<a class="line" href="#today">할 일 보기</a>'}</div></section>`}).join('');
-TOP.game=['스텔스 스트라이크','2045년 전투기 게임'];TOP.door=['안 열리는 문','표정 읽고 문 열기'];TOP.pull=['당겨!','아기 호랑이 줄다리기'];TOP.dragon=['용 됐다!','여의주 배달 달리기'];
+TOP.game=['스텔스 스트라이크','2045년 전투기 게임'];TOP.door=['안 열리는 문','표정 읽고 문 열기'];TOP.pull=['당겨!','아기 호랑이 줄다리기'];TOP.dragon=['용 됐다!','여의주 배달 달리기'];TOP.pyemun=['폐문','무서움 주의! 추격 탈출 게임'];
 IC.game=g(P('M24 3l4 14 17 13v5l-16-3-2 6 5 5v2H16v-2l5-5-2-6-16 3v-5l17-13z','#1b4fb5'),P('M24 3l4 14 17 13v5l-16-3-2 6 5 5v2h-8z','#5c8cf0'),P('M24 12q3 5 0 11-3-6 0-11z','#ffc62e'),P('M20 45h8l-4 3z','#f7932b'));
 IC.door=g('<rect x="8" y="3" width="32" height="42" rx="3" fill="#7a4a2c"/>','<rect x="12" y="7" width="24" height="38" rx="2" fill="#f7932b"/>',C(19,20,4.5,'#fff'),C(29,20,4.5,'#fff'),C(20,21,2,'#2b1510'),C(28,21,2,'#2b1510'),C(24,28,2.5,'#ffd84a'),`<path d="M14 13l7 3M34 13l-7 3M18 37q6-6 12 0" stroke="#2b1510" ${ST.replace('3.5','2.5')}/>`);
 IC.pull=g(C(11,12,6,'#f7932b'),C(37,12,6,'#f7932b'),C(24,23,17,'#f7932b'),C(24,30,8,'#fff'),C(17,21,2.5,'#2b1510'),C(31,21,2.5,'#2b1510'),`<path d="M24 7v6M18 8l1 5M30 8l-1 5M21 31q3 3 6 0" stroke="#2b1510" ${ST.replace('3.5','2.5')}/>`,C(24,27,2,'#c02a14'),`<path d="M3 43h42" stroke="#a8683f" stroke-width="5" stroke-linecap="round"/><path d="M11 40l3 6M23 40l3 6M35 40l3 6" stroke="#fff0dc" stroke-width="1.5"/>`);
 IC.dragon=g(`<path d="M5 41q9 3 11-7t9-11 10-9" stroke="#2f7d4a" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M6 43q9 1 12-8t9-10" stroke="#ffd84a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M29 6l2-5M37 5l4-4" stroke="#a8683f" ${ST}/>`,C(33,13,9,'#2f7d4a'),C(31,11,2.8,'#fff'),C(38,11,2.8,'#fff'),C(31.5,11.5,1.4,'#2b1510'),C(38.5,11.5,1.4,'#2b1510'),`<path d="M31 18q4 3 8-1" stroke="#fff0dc" stroke-width="2" fill="none" stroke-linecap="round"/>`,C(38,35,7,'#ffc62e'),C(36,33,2.2,'#fff'));
+IC.pyemun=g('<rect x="7" y="3" width="34" height="42" rx="2" fill="#3a3f45"/>','<rect x="12" y="8" width="24" height="37" fill="#0b0f12"/>',P('M12 8l15 5v32H12z','#6b4a3a'),C(23,28,1.8,'#ffc62e'),C(30.5,19,1.8,'#ff5a3a'),C(34.5,19,1.8,'#ff5a3a'));
 for(const k of PLAY)V[k]=()=>open()?'':'<p style="margin-bottom:14px">오늘 공부 4가지를 다 체크하면 열려요.</p><div class="two" data-gate></div>';
 document.addEventListener('click',e=>{if(e.target.closest('[data-play]')){on=location.hash.slice(1);show()}});
 return{show,gates:()=>$$('[data-gate]').forEach(e=>{const h=day()?gate():'';if(e._h!==h)e.innerHTML=e._h=h}),
- /* 타이머가 울리면 게임 안의 일시정지를 누른다. 창(#panel)이 떠 있으면 이미 멈춘 것이고, 또 누르면 풀린다. */
- pause:()=>{try{const g=$('#gm iframe')?.contentDocument,p=g?.getElementById('panel');if(!p||p.hidden)g?.getElementById('pz')?.click()}catch{}}}})();
+ /* 타이머가 울리면 게임 안의 일시정지를 누른다. 창(#panel)이 떠 있으면 이미 멈춘 것이고, 또 누르면 풀린다. #pz가 없는 게임은 창이 가려질 때(blur) 스스로 멈춘다. */
+ pause:()=>{try{const g=$('#gm iframe')?.contentDocument,p=g?.getElementById('panel'),z=g?.getElementById('pz');if(!z)g?.defaultView.dispatchEvent(new Event('blur'));else if(!p||p.hidden)z.click()}catch{}}}})();
 function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART.replace('<g class="peek">','<g class="peek">'+stickers.pic[4].s.replace('class="stk"','x="98" y="126" width="88" height="88"'))}</header>
 <div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div><div class="wrap topc" data-cheer></div>
 <main class="wrap"><section class="group"><h2>공부</h2><div class="tiles five">${EDU.map(tile).join('')}</div></section><section class="group"><h2>식단</h2><div class="tiles">${FOOD.map(tile).join('')}</div></section><section class="group"><h2>놀이</h2><div class="tiles">${PLAY.map(tile).join('')}</div></section></main><footer class="wrap">${P0.foot}</footer>`}
