@@ -104,7 +104,7 @@ const V={
 today(){const x=DAYS[at],m=MEAL[x.w%4][x.i],n=DAYS[at+1];let ev='';
  if(n){const y=new Date(n.d);y.setDate(y.getDate()-1);ev=`<div><dt>${y.getMonth()+1}/${y.getDate()}(${'일월화수목금토'[y.getDay()]}) 저녁</dt><dd>${MEAL[n.w%4][n.i].eve}<span class="sub">${n.md} ${MEAL[n.w%4][n.i].l} 준비</span></dd></div>`}
  return `<div data-cheer="${x.id<=today()?x.id:today()}"></div><div class="step"><button type="button" data-a="day" data-v="-1" ${at?'':'disabled'}>이전</button><div><h2>${label(x)}</h2><span class="sub">${rel(x)} · ${x.w+1}주차${x.off?' · '+x.off:''}</span></div><button type="button" data-a="day" data-v="1" ${n?'':'disabled'}>다음</button></div>
- ${x.off?`<p class="note" style="margin:0 0 16px">${x.off}이라 공부 계획은 쉬어요.</p>`:`<div class="two">${Object.entries(KID).map(([k,c])=>`<section class="card ${c.c}"><h3><span class="${c.c}c">${c.n}</span><span class="cnt" data-c></span></h3>${T.map((_,j)=>`<div class="tk">${ck(`${x.id}-${k}-${j}`,c.day[x.i][j],(c.T||T)[j]+' · '+c.lab[j])}${extra.go(x.id,k,j)}</div>`).join('')}<dl class="rows"><div><dt>${c.aft}</dt><dd>${c.day[x.i][4]}</dd></div></dl><div class="acts"><a class="line" href="#books" data-kidgo="${k}">독서 기록장</a><a class="line" href="#words" data-kidgo="${k}">단어 카드</a></div><div class="won" data-won="${k}_${x.id}" aria-live="polite"></div></section>`).join('')}</div>`}
+ ${x.off?`<p class="note" style="margin:0 0 16px">${x.off}이라 공부 계획은 쉬어요.</p>`:`<div class="two">${Object.entries(KID).map(([k,c])=>`<section class="card ${c.c}"><h3><span class="${c.c}c">${c.n}</span><span class="cnt" data-c></span></h3>${T.map((_,j)=>`<div class="tk">${ck(`${x.id}-${k}-${j}`,c.day[x.i][j],(c.T||T)[j]+' · '+c.lab[j])}${extra.go(x.id,k,j)}</div>`).join('')}<dl class="rows"><div><dt>${c.aft}</dt><dd>${c.day[x.i][4]}</dd></div></dl><div class="acts"><a class="line" href="#books" data-kidgo="${k}">독서 기록장</a><a class="line" href="#words" data-kidgo="${k}">단어 카드</a></div><div class="won" data-won="${k}_${x.id}" aria-live="polite"></div></section>`).join('')}</div>${extra.hear()}`}
  <div class="two" style="margin-top:16px"><section class="card"><h3>밥</h3><dl class="rows"><div><dt>아침</dt><dd>${m.b}</dd></div><div><dt>점심</dt><dd>${dish(x)}${heat(m)}</dd></div></dl></section>
  <section class="card"><h3>부모님 준비</h3><dl class="rows"><div><dt>출근 전</dt><dd>${m.am}</dd></div>${ev}</dl></section></div>`},
 morning(){return `<table><thead><tr><th style="width:62px">시간</th><th class="fc">${KID.kid1.n}</th><th class="sc">${KID.kid2.n}</th></tr></thead><tbody>${MORN.map(r=>`<tr class="${r[2]?'':'br'}"><th>${r[0]}</th>${r[2]?`<td>${r[1]}</td><td>${r[2]}</td>`:`<td colspan="2">${r[1]}</td>`}</tr>`).join('')}</tbody></table><p class="note">${P0.morningNote}</p>`},
@@ -168,9 +168,16 @@ const board=()=>{const days=DAYS.filter(x=>x.d.getMonth()+1==smo),n=month(sk,smo
 let tap=false,mute=load('-mute',false),ctx=null,yt;
 document.addEventListener('change',e=>{if(e.target.dataset?.k&&e.target.checked){tap=true;setTimeout(()=>tap=false)}});
 /* 효과음은 파일 없이 만든다: [음 높이, 시작(초), 길이(초)] */
-const play=a=>{if(mute)return;try{ctx??=new(self.AudioContext||self.webkitAudioContext)();ctx.resume();const t0=ctx.currentTime+.03;
- for(const[f,t,d]of a)for(const[h,v]of[[1,.2],[2,.05]]){const n=ctx.createOscillator(),v0=ctx.createGain(),t1=t0+t;n.type='triangle';n.frequency.value=f*h;
-  v0.gain.setValueAtTime(.0001,t1);v0.gain.exponentialRampToValueAtTime(v,t1+.015);v0.gain.exponentialRampToValueAtTime(.0001,t1+d);n.connect(v0).connect(ctx.destination);n.start(t1);n.stop(t1+d+.02)}}catch{}};
+/* 아이폰은 무음 스위치가 켜져 있으면 웹 효과음을 막는다. 음악처럼 다루게 해서 들리게 한다. */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+let out=null;
+const play=a=>{if(mute)return;try{
+ /* 전화나 다른 앱이 끊어 놓은 소리 장치는 버리고 새로 만든다 */
+ if(ctx&&!['running','suspended'].includes(ctx.state)){ctx.close?.().catch(()=>{});ctx=null}
+ if(!ctx){ctx=new(self.AudioContext||self.webkitAudioContext)();out=ctx.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=12;out.connect(ctx.destination)}
+ ctx.resume()?.catch?.(()=>{});const t0=ctx.currentTime+.05;
+ for(const[f,t,d]of a)for(const[h,v]of[[1,.5],[2,.18]]){const n=ctx.createOscillator(),v0=ctx.createGain(),t1=t0+t;n.type='triangle';n.frequency.value=f*h;
+  v0.gain.setValueAtTime(.0001,t1);v0.gain.exponentialRampToValueAtTime(v,t1+.015);v0.gain.exponentialRampToValueAtTime(.0001,t1+d);n.connect(v0).connect(out);n.start(t1);n.stop(t1+d+.02)}}catch{}};
 const DING=[[523,0,.25],[659,.11,.25],[784,.22,.25],[1047,.33,.7],[1568,.5,.5],[2093,.6,.6]],
  FAN=[[523,0,.18],[523,.15,.18],[523,.3,.18],[784,.45,.5],[659,.85,.25],[784,1.05,.25],[1047,1.25,1.2],[784,1.25,1.2],[1319,1.25,1.2],[2093,1.5,.8]],TICK=[[880,0,.12],[1319,.07,.18]];
 const hush=()=>{clearTimeout(yt);$('#yay')?.remove()};
@@ -201,7 +208,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mute],[dat
  if(d.skid){sk=d.skid;store('-kid',sk)}else smo=+d.smo;
  sel=null;flush();draw();$(d.skid?`[data-skid="${sk}"]`:`[data-smo="${smo}"]`)?.focus({preventScroll:true})});
 /* 다른 기능이 쓰는 그림과 소리. won은 직접 누른 체크처럼 축하를 띄운다. */
-return{stick,jump:null,pic:STK,play,DING,TICK,muted:()=>mute,won:f=>{tap=true;try{f()}finally{tap=false}}}})();
+return{stick,jump:null,pic:STK,play,DING,TICK,muted:()=>mute,unmute:()=>{mute=false;store('-mute',false)},heard:()=>ctx?.state=='running',won:f=>{tap=true;try{f()}finally{tap=false}}}})();
 /* ───────── 독서 기록장, 단어 카드, 응원 한마디, 공부 타이머 ─────────
    모두 notes에 글자로 저장한다. 지운 것은 빈 글자로 남긴다.
    book-아이-번호  {y:book|copy|write, t:제목, x:글, d:날짜}
@@ -254,7 +261,15 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.ran
 let game=null,face=load('-face','en');
 const deal=(name,cards)=>{game={kid,name,all:cards.length,q:mix(cards),i:0,up:false,miss:[],round:1,right:0}};
 const mark=(c,ok)=>{const key='miss-'+c.k,m=read(key)||[],has=m.includes(c.en);if(ok==has)put('notes',key,JSON.stringify(ok?m.filter(x=>x!=c.en):[...m,c.en]))};
-const talk=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}};
+/* 발음은 기기에 들어 있는 목소리를 쓴다. 카카오톡 같은 앱 안의 브라우저에는 없을 수 있어서, 안 나오면 알려 준다. */
+let said=null,sayt;
+const talk=t=>{const q=self.speechSynthesis,no=()=>say(/KAKAOTALK|NAVER|Instagram|; wv\)/i.test(navigator.userAgent)?'이 앱 안에서는 발음이 나오지 않아요. 메뉴에서 ‘다른 브라우저로 열기’를 눌러 주세요.':'이 기기에서 영어 발음을 읽지 못했어요. 핸드폰의 글자 읽어주기(TTS) 설정에 영어가 있는지 봐 주세요.');
+ if(!q||!self.SpeechSynthesisUtterance)return no();
+ try{if(q.speaking||q.pending)q.cancel();q.resume();const u=said=new SpeechSynthesisUtterance(t),v=q.getVoices().filter(v=>/^en/i.test(v.lang));
+  u.lang='en-US';u.rate=.85;u.volume=1;const best=v.find(v=>/^en[-_]US/i.test(v.lang)&&v.localService)||v.find(v=>v.localService)||v[0];if(best){u.voice=best;u.lang=best.lang.replace('_','-')}
+  clearTimeout(sayt);sayt=setTimeout(no,4000);u.onstart=()=>clearTimeout(sayt);u.onerror=e=>{if(said==u&&!['interrupted','canceled'].includes(e.error)){clearTimeout(sayt);no()}};
+  q.speak(u)}catch{no()}};
+try{speechSynthesis.getVoices()}catch{}
 const list=()=>{const a=sets(),n=a.reduce((s,r)=>s+missed(r).length,0);
  return (n?`<section class="card full"><h3>다시 볼 단어 ${n}개</h3><p>처음에 몰랐던 단어만 모았어요. 다음에 한 번에 맞히면 빠져요.</p><div class="acts">${btn('miss','','틀린 단어만 외우기','main')}</div></section>`:'')
  +(a.length?a.map(r=>{const m=missed(r).length;return `<section class="card ${KID[kid].c}" style="margin-bottom:12px"><h3>${esc(r.v.t)}<span class="cnt">${r.v.w.length}개</span></h3><p class="sub">${md(r.v.d)}${m?`, 다시 볼 단어 ${m}개`:''}</p><div class="acts">${btn('deal',r.k,'외우기','main')}${btn('editw',r.k,'고치기','line')}${del(r.k)}</div></section>`}).join(''):`<section class="card"><h3>아직 단어가 없어요</h3><p>학원에서 받은 단어를 적으면 카드가 만들어져요.</p></section>`)};
@@ -292,7 +307,7 @@ const left=t=>Math.max(0,t.left??t.end-Date.now());
 const mmss=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 /* 화면이 꺼지면 소리를 낼 수 없어서, 재는 동안은 화면을 켜 둔다 */
 const awake=async()=>{const on=Object.values(tm).some(t=>t.left==null);try{if(on&&!document.hidden){if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}else if(!on&&lock){await lock.release();lock=null}}catch{}};
-const run=(k,id,j,m,br)=>{tm[k]={id,j,br:!!br,end:Date.now()+m*6e4,on:today()};store('-timer',tm);stickers.play(stickers.TICK);if(stickers.muted()&&!br)say('효과음이 꺼져 있어 끝나도 소리가 나지 않아요. 칭찬스티커 화면에서 켤 수 있어요.');awake();show()};
+const run=(k,id,j,m,br)=>{tm[k]={id,j,br:!!br,end:Date.now()+m*6e4,on:today()};store('-timer',tm);stickers.play(stickers.DING);if(stickers.muted()&&!br)say('효과음이 꺼져 있어 끝나도 소리가 나지 않아요. 칭찬스티커 화면에서 켤 수 있어요.');awake();show()};
 const stop=k=>{delete tm[k];store('-timer',tm);awake();show()};
 const dock=document.createElement('div');dock.id='tm';document.body.append(dock);
 function show(){if(!P0.title||$('#login')){dock.innerHTML=dock._h='';return}
@@ -301,6 +316,8 @@ function show(){if(!P0.title||$('#login')){dock.innerHTML=dock._h='';return}
  document.body.style.paddingBottom=a.length?dock.offsetHeight+12+'px':'';
  a.forEach(k=>{const e=$(`[data-left="${k}"]`,dock),s=mmss(left(tm[k]));if(e.textContent!=s)e.textContent=s});
  $$('[data-act=go]').forEach(b=>{const[id,k,j]=b.dataset.v.split('_'),t=tm[k],on=t&&!t.br&&t.id==id&&t.j==j;b.classList.toggle('on',!!on);b.textContent=on?'재는 중':mins(k,+j)+'분 시작'})}
+/* 누를 때까지 6초마다 여섯 번 울린다 */
+let rep;const alarm=()=>{stickers.play([0,1.3,2.6].flatMap(s=>stickers.DING.map(([f,a,d])=>[f,a+s,d])));try{navigator.vibrate?.([400,200,400,200,400])}catch{}};
 /* 끝남 알림. 두 아이가 함께 끝나면 하나씩 보여 준다. */
 function ring(){if(bell||!P0.title||$('#login'))return;const k=Object.keys(tm).find(k=>KID[k]&&tm[k].left==null&&tm[k].end<=Date.now());if(!k)return;
  const t=tm[k],r=rest(k,t.j),n=next(k,t.id),l=KID[k].lab[t.j].replace(/\s*\d+\s*분/,'');
@@ -309,8 +326,8 @@ function ring(){if(bell||!P0.title||$('#login'))return;const k=Object.keys(tm).f
  :[r?'쉬는 시간이에요!':'시간이 다 됐어요!',`${l}${/[가-힣]$/.test(l)&&(l.charCodeAt(l.length-1)-44032)%28?'을':'를'} 다 했나요?`,btn('bdone','',r?`다 했어요, ${r}분 쉬기`:'다 했어요','main')+btn('bmore','','5분 더 하기','line')];
  const e=document.createElement('div');e.id='bell';e.setAttribute('role','alertdialog');e.setAttribute('aria-labelledby','bellh');
  e.innerHTML=`<div class="pic">${stickers.pic[t.br?0:(t.j%2?3:6)].s}</div><p class="who">${KID[k].n}</p><p class="big" id="bellh">${h}</p><p>${esc(p)}</p><div class="acts mid">${b}${btn('bclose','','닫기','line')}</div>`;
- document.body.append(e);$('button',e).focus();stickers.play([0,1.3,2.6].flatMap(s=>stickers.DING.map(([f,a,d])=>[f,a+s,d])));try{navigator.vibrate?.([400,200,400,200,400])}catch{}}
-const unring=()=>{$('#bell')?.remove();const b=bell;bell=null;stop(b.k);return b};
+ document.body.append(e);$('button',e).focus();alarm();let c=1;clearInterval(rep);rep=setInterval(()=>{if(!bell||++c>6)return clearInterval(rep);alarm()},6000)}
+const unring=()=>{clearInterval(rep);$('#bell')?.remove();const b=bell;bell=null;stop(b.k);return b};
 const finish=b=>{const go=()=>stickers.won(()=>{put('checks',`${b.id}-${b.k}-${b.j}`,true);sync()});
  if(location.hash=='#today'){if(DAYS[at].id!=b.id){at=DAYS.findIndex(x=>x.id==b.id);draw()}go()}
  else{stickers.jump=b.id;addEventListener('hashchange',go,{once:true});location.hash='#today'}};
@@ -340,7 +357,8 @@ stop(k){if(sure!='t'+k){sure='t'+k;return show()}sure=null;stop(k)},
 bdone(){const b=unring();finish(b);if(b.r)run(b.k,b.id,b.j,b.r,true)},
 bmore(){const b=unring();run(b.k,b.id,b.j,5)},
 bnext(){const b=unring();run(b.k,b.id,b.n,mins(b.k,b.n))},
-bclose(){unring()}};
+bclose(){unring()},
+hear(){stickers.unmute();alarm();setTimeout(()=>say(stickers.heard()?'안 들리면 무음을 끄고, 소리가 나는 동안 음량 버튼을 올려 주세요.':'이 브라우저가 소리를 막고 있어요. 크롬이나 사파리로 열어 주세요.'),600)}};
 const step=ok=>{const c=game.q[game.i];if(!c||!game.up)return;if(game.round==1){mark(c,ok);if(ok)game.right++}if(!ok)game.miss.push(c);game.i++;game.up=false;if(game.i==game.q.length&&!game.miss.length)stickers.play(stickers.DING);paint();$('.flip')?.focus({preventScroll:true})};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-kidgo]');if(g){kid=g.dataset.kidgo;store('-kid',kid);open=null;return}
  const b=e.target.closest('[data-act]');if(!b){if(sure){sure=null;paint();show()}return}
@@ -367,7 +385,7 @@ IC.books=g(P('M3 40h42v5H3z','#8f4508'),P('M6 12h9v28H6z','#1b4fb5'),P('M16 6h9v
 IC.words=g('<rect x="13" y="5" width="30" height="24" rx="4" fill="#ffc06a" transform="rotate(8 28 17)"/>','<rect x="4" y="16" width="34" height="26" rx="4" fill="#1b4fb5"/>',`<path d="M12 35l5-13 5 13M14 31h6M27 35v-7a3 3 0 0 1 5 0v7" stroke="#fff" ${ST.replace('3.5','3')}/>`);
 IC.cheer=g(P('M5 7h38a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H24l-9 8v-8H5a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z','#f7932b'),P('M24 31q-13-8-10-15 4-6 10 0 6-6 10 0 3 7-10 15z','#c02a14'));
 TOP.books=['독서 기록장','<span data-read></span>'];TOP.words=['영어 단어 카드','뒤집으며 외우기'];TOP.cheer=['응원 한마디','엄마 아빠가 아이들에게'];
-return{paint,go:(id,k,j)=>mins(k,j)?btn('go',`${id}_${k}_${j}`,mins(k,j)+'분 시작','tgo'):''}})();
+return{paint,hear:()=>`<div class="acts mid">${btn('hear','','타이머 소리 들어보기','line')}</div>`,go:(id,k,j)=>mins(k,j)?btn('go',`${id}_${k}_${j}`,mins(k,j)+'분 시작','tgo'):''}})();
 function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<div class="wrap topc" data-cheer></div><header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART}</header>
 <div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div>
 <main class="wrap"><section class="group"><h2>공부</h2><div class="tiles five">${EDU.map(tile).join('')}</div></section><section class="group"><h2>식단</h2><div class="tiles">${FOOD.map(tile).join('')}</div></section></main><footer class="wrap">${P0.foot}</footer>`}
