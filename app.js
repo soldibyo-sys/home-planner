@@ -292,7 +292,9 @@ const counted=()=>{const p=parse(draft('words').x);return p.w.length||p.bad.leng
 /* ── 응원 한마디 ── */
 const WHO={mom:'엄마',dad:'아빠'};let from=load('-from','mom'),cd=null;
 const cheers=id=>Object.keys(WHO).flatMap(w=>['all',...Object.keys(KID)].map(k=>[w,k,(S.notes[`cheer-${id}-${w}-${k}`]||'').trim()])).filter(a=>a[2]);
-const bubble=id=>{const a=cheers(id);return a.length?`<div class="chz"><span class="pic">${stickers.pic[5].s}</span><div>${a.map(([w,k,t])=>`<p><small>${WHO[w]}가${KID[k]?` ${KID[k].n}에게`:''}</small><span class="txt">${esc(t)}</span></p>`).join('')}</div></div>`:''};
+/* 반짝이: [왼쪽 %, 위 %, 크기, 늦게 시작(초), 색] */
+const GLIT=`<span class="glit" aria-hidden="true">${[[3,10,18,0,'#ffb400'],[17,72,13,.9,'#ff6fae'],[38,4,12,1.5,'#7c8cff'],[62,80,15,.5,'#ffb400'],[80,6,16,1.1,'#ff6fae'],[92,58,20,.3,'#ffb400'],[95,18,11,1.8,'#7c8cff']].map(([x,y,z,d,c])=>`<svg viewBox="0 0 20 20" style="left:${x}%;top:${y}%;width:${z}px;animation-delay:-${d}s"><path d="M10 0q1.500 8.500 10 10-8.500 1.500-10 10-1.500-8.500-10-10 8.500-1.500 10-10z" fill="${c}"/></svg>`).join('')}</span>`;
+const bubble=id=>{const a=cheers(id);return a.length?`<div class="chz">${GLIT}<span class="pic">${stickers.pic[5].s}</span><div>${a.map(([w,k,t])=>`<p><small>${WHO[w]}가${KID[k]?` ${KID[k].n}에게`:''}</small><span class="txt">${esc(t)}</span></p>`).join('')}</div></div>`:''};
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 V.cheer=()=>{const t=today(),m=plus(1),n=DAYS.find(x=>x.id>m&&!x.off),days=[[t,'오늘 '+md(t)],[m,'내일 '+md(m)]];
  /* 내일 공부가 없으면 다음 공부하는 날도 미리 적을 수 있다 */
