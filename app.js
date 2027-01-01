@@ -294,7 +294,7 @@ V.cheer=()=>{const t=today(),m=plus(1),n=DAYS.find(x=>x.id>m&&!x.off),days=[[t,'
  /* 내일 공부가 없으면 다음 공부하는 날도 미리 적을 수 있다 */
  if(n&&!DAYS.some(x=>x.id==m&&!x.off))days.push([n.id,`${n.md} ${D[n.i]}요일`]);
  if(!days.some(x=>x[0]==cd))cd=t;if(!WHO[from])from='mom';
- return pill(days,cd,'cd')+pill(Object.entries(WHO),from,'from')+`<p style="margin-bottom:14px">적어 두면 그날 아이들의 메인화면과 오늘 할 일 맨 위에 보여요. 저장은 저절로 돼요.</p><div class="two">${[['all','둘 다에게','card'],...Object.entries(KID).map(([k,c])=>[k,c.n+'에게','card '+c.c])].map(([k,l,c])=>{const key=`cheer-${cd}-${from}-${k}`;return `<section class="${c}"><h3><label for="${key}">${l}</label></h3><textarea id="${key}" data-n="${key}" rows="3" maxlength="300" placeholder="예: 점심 맛있게 먹고 이따 만나!"></textarea></section>`}).join('')}</div>`};
+ return pill(days,cd,'cd')+pill(Object.entries(WHO),from,'from')+`<p style="margin-bottom:14px">적어 두면 그날 메인화면과 오늘 할 일에 보여요. 저장은 저절로 돼요.</p><div class="two">${[['all','둘 다에게','card'],...Object.entries(KID).map(([k,c])=>[k,c.n+'에게','card '+c.c])].map(([k,l,c])=>{const key=`cheer-${cd}-${from}-${k}`;return `<section class="${c}"><h3><label for="${key}">${l}</label></h3><textarea id="${key}" data-n="${key}" rows="3" maxlength="300" placeholder="예: 점심 맛있게 먹고 이따 만나!"></textarea></section>`}).join('')}</div>`};
 /* ── 공부 타이머: 시간은 계획의 '40분'과 시작 시각에서 읽는다 ── */
 const mins=(k,j)=>+(/(\d+)\s*분/.exec(KID[k].lab[j])||[])[1]||0;
 const clock=t=>{const[h,m]=t.split(':');return h*60+ +m};
@@ -386,8 +386,8 @@ IC.words=g('<rect x="13" y="5" width="30" height="24" rx="4" fill="#ffc06a" tran
 IC.cheer=g(P('M5 7h38a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H24l-9 8v-8H5a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z','#f7932b'),P('M24 31q-13-8-10-15 4-6 10 0 6-6 10 0 3 7-10 15z','#c02a14'));
 TOP.books=['독서 기록장','<span data-read></span>'];TOP.words=['영어 단어 카드','뒤집으며 외우기'];TOP.cheer=['응원 한마디','엄마 아빠가 아이들에게'];
 return{paint,hear:()=>`<div class="acts mid">${btn('hear','','타이머 소리 들어보기','line')}</div>`,go:(id,k,j)=>mins(k,j)?btn('go',`${id}_${k}_${j}`,mins(k,j)+'분 시작','tgo'):''}})();
-function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<div class="wrap topc" data-cheer></div><header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART}</header>
-<div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div>
+function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART}</header>
+<div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div><div class="wrap topc" data-cheer></div>
 <main class="wrap"><section class="group"><h2>공부</h2><div class="tiles five">${EDU.map(tile).join('')}</div></section><section class="group"><h2>식단</h2><div class="tiles">${FOOD.map(tile).join('')}</div></section></main><footer class="wrap">${P0.foot}</footer>`}
 let last=null;
 /* 글을 쓰는 중에는 화면을 새로 그리지 않는다 */
