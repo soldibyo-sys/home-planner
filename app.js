@@ -416,27 +416,35 @@ return{paint,busy:()=>!!(game||bell||$('#gm')||Object.keys(tm).length),hear:()=>
    게임 내용은 공개하지 않는다. family_games 테이블에 두고 로그인한 뒤에만 받아 온다.
    화면 가득 띄우지만 앱은 뒤에 그대로 있어서 타이머와 저장이 계속된다. */
 const PLAY=['game','door','pull','dragon','pyemun'];
+/* 가로로 하는 게임. 핸드폰을 눕히면 머리줄을 감추고 화면을 다 쓴다. */
+const WIDE=['pyemun'];
 const arcade=(()=>{
 /* true면 오늘 공부를 다 체크한 아이만 열 수 있다. 공부가 없는 날은 늘 열린다. */
 const AFTER_STUDY=false;
 let on=null;
 const day=()=>DAYS.find(x=>x.id==today()&&!x.off);
 const open=()=>!AFTER_STUDY||!day();
-/* 한 번 받은 게임은 이 기기에 두고 바로 연다. 바뀌었을 때만 다시 받아서 다음번에 쓴다. */
+/* 한 번 받은 게임은 이 기기에 두고 연다. 바뀌었으면 새로 받아서 열고, 3초 안에 확인이 안 되면 둔 것을 열고 뒤에서 받아 다음번에 쓴다. */
 try{localStorage.removeItem(LS+'-game')}catch{}
 const shelf=()=>caches.open(LS+'-games').catch(()=>null),row=(k,c)=>sb.from('family_games').select(c).eq('name',k).maybeSingle();
 const down=async k=>{const{data}=await row(k,'html,updated_at');if(!data?.html)return null;
  try{await(await shelf())?.put('game-'+k,new Response(data.html,{headers:{'x-at':data.updated_at}}))}catch{}return data.html};
 const get=async k=>{let hit=null;try{hit=await(await shelf())?.match('game-'+k)}catch{}if(!hit)return down(k);
- row(k,'updated_at').then(({data})=>{if(data&&data.updated_at!=hit.headers.get('x-at'))return down(k)}).catch(()=>{});return hit.text()};
-const fill=async(d,k)=>{const p=$('p',d);p.textContent='게임을 불러오고 있어요.';$('button',d).hidden=true;const h=await get(k).catch(()=>null);
- if(!d.isConnected)return;if(!h){p.textContent='게임을 불러오지 못했어요. 인터넷을 확인해 주세요.';$('button',d).hidden=false;return}
- const f=document.createElement('iframe');f.title=TOP[k][0];f.srcdoc=h;f.addEventListener('load',()=>f.contentWindow.focus());$('.ld',d).replaceWith(f)};
+ const isNew=row(k,'updated_at').then(({data})=>!!data&&data.updated_at!=hit.headers.get('x-at'),()=>false),next=isNew.then(n=>n?down(k):null).catch(()=>null);
+ if(await Promise.race([isNew,new Promise(r=>setTimeout(r,3000,false))])){const h=await next;if(h)return h}return hit.text()};
+const fill=async(d,k)=>{const p=$('p',d);p.textContent='게임을 불러오고 있어요.';$('.main',d).hidden=true;const h=await get(k).catch(()=>null);
+ if(!d.isConnected)return;if(!h){p.textContent='게임을 불러오지 못했어요. 인터넷을 확인해 주세요.';$('.main',d).hidden=false;return}
+ const f=document.createElement('iframe');f.title=TOP[k][0];f.srcdoc=h;f.addEventListener('load',()=>{f.contentWindow.focus();if(WIDE.includes(k))watch(d,f.contentDocument)});$('.ld',d).replaceWith(f)};
+/* 게임 안에 메뉴 창(.scr)이 없으면 하는 중이다. 그동안은 메인 단추와 타이머 줄도 감춘다. */
+const watch=(d,g)=>{const set=()=>d.classList.toggle('play',!!g.getElementById('hud')&&!g.querySelector('.scr'));new MutationObserver(set).observe(g.body,{childList:true});set()};
+/* 전체 화면은 손가락으로 누른 순간에만 켤 수 있다. 아이폰은 지원하지 않아 가로로 돌린 화면만 꽉 채운다. 알림과 타이머도 보이게 문서 전체를 키운다. */
+const touch=matchMedia('(pointer:coarse)'),full=async()=>{if(!document.fullscreenEnabled||!touch.matches)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch{}};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],[data-full]');if(a&&(a.matches('[data-full]')||open()&&WIDE.includes(a.hash.slice(1))))full()});
 /* draw()가 부를 때마다 맞춘다. 이미 떠 있으면 건드리지 않아서 하던 판이 이어진다. */
 const show=()=>{const k=location.hash.slice(1);let e=$('#gm');if(!PLAY.includes(k))on=null;else if(open())on=k;
- if(e&&e.dataset.g!=on){e.remove();e=null}if(!on||on!=k||e)return;
- const d=document.createElement('div');d.id='gm';d.dataset.g=k;d.innerHTML=`<header class="bar"><div class="wrap">${$('#app .home').outerHTML}<h2>${TOP[k][0]}</h2></div></header><div class="ld"><p role="status"></p><button type="button" class="main" hidden>다시 불러오기</button></div>`;
- document.body.append(d);$('button',d).addEventListener('click',()=>fill(d,k));fill(d,k)};
+ if(e&&e.dataset.g!=on){e.remove();e=null}if(!WIDE.includes(on)&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!on||on!=k||e)return;
+ const d=document.createElement('div');d.id='gm';d.dataset.g=k;const w=WIDE.includes(k);d.classList.toggle('wide',w);d.innerHTML=`<header class="bar"><div class="wrap">${$('#app .home').outerHTML}<h2>${TOP[k][0]}</h2>${w?`<small>가로로 돌려 주세요</small>${document.fullscreenEnabled&&touch.matches?'<button type="button" data-full>전체 화면</button>':''}`:''}</div></header><div class="ld"><p role="status"></p><button type="button" class="main" hidden>다시 불러오기</button></div>`;
+ document.body.append(d);$('.main',d).addEventListener('click',()=>fill(d,k));fill(d,k)};
 const gate=()=>Object.entries(KID).map(([k,c])=>{const n=stickers.done(day().id,k),y=n==T.length;return `<section class="card ${c.c}"><h3><span class="${c.c}c">${c.n}</span><span class="cnt">${n}/${T.length}</span></h3><p>${y?'오늘 공부 끝! 이제 놀 수 있어요.':`${T.length-n}가지만 더 하면 열려요.`}</p><div class="acts">${y?'<button type="button" class="main" data-play="1">게임 하기</button>':'<a class="line" href="#today">할 일 보기</a>'}</div></section>`}).join('');
 TOP.game=['스텔스 스트라이크','2045년 전투기 게임'];TOP.door=['안 열리는 문','표정 읽고 문 열기'];TOP.pull=['당겨!','아기 호랑이 줄다리기'];TOP.dragon=['용 됐다!','여의주 배달 달리기'];TOP.pyemun=['폐문','무서움 주의! 추격 탈출 게임'];
 IC.game=g(P('M24 3l4 14 17 13v5l-16-3-2 6 5 5v2H16v-2l5-5-2-6-16 3v-5l17-13z','#1b4fb5'),P('M24 3l4 14 17 13v5l-16-3-2 6 5 5v2h-8z','#5c8cf0'),P('M24 12q3 5 0 11-3-6 0-11z','#ffc62e'),P('M20 45h8l-4 3z','#f7932b'));
