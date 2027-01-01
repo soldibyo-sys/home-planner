@@ -5,4 +5,5 @@
 - 이 저장소는 공개다. 이름, 일정, 비밀번호는 커밋하지 않는다. 계획 내용은 `family_plan` 테이블에만 둔다.
 - `app.js`: 화면과 저장. `config.js`: 공개돼도 되는 주소와 publishable key. `vendor/supabase.js`: supabase-js 2.120.1.
 - 체크와 메모는 `family_state (kind, key, value)`에 저장한다. `checks`는 true/false, `notes`는 5000자 이하 글자.
+- 독서 기록, 단어 카드, 응원은 `notes`에 `book-`, `words-`, `miss-`, `cheer-` 키로 저장한다(모양은 `app.js`의 `extra` 위 설명). 타이머와 적던 글은 기기의 localStorage에만 둔다.
 - `schema.sql`: 테이블과 접근 규칙.
