@@ -83,7 +83,7 @@ const TOP={
 today:['오늘 할 일',''],
 morning:['오전 시간표','9시부터 12시까지'],kid1:['계획','요일별 할 일, 과목별 전략'],kid2:['계획','요일별 할 일, 과목별 전략'],math:['8주 수학 진행표','이번 주 단원 확인'],meeting:['아이들과 정할 것','가족 회의 메모'],
 meals:['아침·점심 식단','주별 메뉴와 데우는 시간'],lunch:['점심 먹는 순서','아이들이 보는 안내'],prep:['점심 준비','전날 저녁, 출근 전'],shop:['점심 장보기','메뉴별로 살 것 체크']};
-const EDU=['kid1','kid2','morning','math','meeting','stickers','books','words','cheer'],FOOD=['meals','lunch','prep','shop'];
+const EDU=['kid1','kid2','morning','math','meeting','stickers','books','words','weekly','cheer'],FOOD=['meals','lunch','prep','shop'];
 const tile=k=>`<a class="tile ${KID[k]?.c||''}" href="#${k}">${IC[k]}<span><b>${TOP[k][0]}</b><small>${TOP[k][1]}</small></span></a>`;
 /* ───────── 그림 ───────── */
 const tang=(x,y,r)=>`<ellipse cx="${x+3}" cy="${y+r*.9}" rx="${r}" ry="${r*.28}" fill="#7a3a10" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ff7a1a"/><path d="M${x-r*.7} ${y-r*.2}a${r*.8} ${r*.8} 0 0 1 ${r*.7}-${r*.55}" stroke="#ffc27a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${x} ${y-r}q${r*.6}-${r*.6} ${r}-${r*.1}q-${r*.6} ${r*.4}-${r} ${r*.1}z" fill="#2f7d4a"/>`;
@@ -208,11 +208,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mute],[dat
  if(d.skid){sk=d.skid;store('-kid',sk)}else smo=+d.smo;
  sel=null;flush();draw();$(d.skid?`[data-skid="${sk}"]`:`[data-smo="${smo}"]`)?.focus({preventScroll:true})});
 /* 다른 기능이 쓰는 그림과 소리. won은 직접 누른 체크처럼 축하를 띄운다. */
-return{stick,jump:null,pic:STK,play,DING,TICK,muted:()=>mute,unmute:()=>{mute=false;store('-mute',false)},heard:()=>ctx?.state=='running',won:f=>{tap=true;try{f()}finally{tap=false}}}})();
+return{stick,done,got,art,jump:null,pic:STK,play,DING,TICK,muted:()=>mute,unmute:()=>{mute=false;store('-mute',false)},heard:()=>ctx?.state=='running',won:f=>{tap=true;try{f()}finally{tap=false}}}})();
 /* ───────── 독서 기록장, 단어 카드, 응원 한마디, 공부 타이머 ─────────
    모두 notes에 글자로 저장한다. 지운 것은 빈 글자로 남긴다.
    book-아이-번호  {y:book|copy|write, t:제목, x:글, d:날짜}
    words-아이-번호 {t:이름, d:날짜, w:[[영어,뜻],…]}   miss-words-아이-번호 [처음에 틀린 영어,…]
+   oops-아이-월요일날짜 [[영어,뜻,그 주에 모른다고 한 횟수],…]
    cheer-날짜-mom|dad-all|kid1|kid2  글
    타이머는 이 기기에만 둔다(-timer). */
 const extra=(()=>{
@@ -261,6 +262,9 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.ran
 let game=null,face=load('-face','en');
 const deal=(name,cards)=>{game={kid,name,all:cards.length,q:mix(cards),i:0,up:false,miss:[],round:1,right:0}};
 const mark=(c,ok)=>{const key='miss-'+c.k,m=read(key)||[],has=m.includes(c.en);if(ok==has)put('notes',key,JSON.stringify(ok?m.filter(x=>x!=c.en):[...m,c.en]))};
+/* 주간 요약에 쓸 횟수. 많이 틀린 것부터 100개까지만 둔다. */
+const oops=c=>{const key=`oops-${game.kid}-${DAYS[weekOf(today())*5].id}`,a=read(key)||[],o=a.find(x=>x[0]==c.en);if(o){o[1]=c.ko;o[2]++}else a.push([c.en,c.ko,1]);
+ a.sort((x,y)=>y[2]-x[2]);let b=a.slice(0,100);while(!save(key,b)&&b.length)b=b.slice(0,-10)};
 /* 발음은 기기에 들어 있는 목소리를 쓴다. 카카오톡 같은 앱 안의 브라우저에는 없을 수 있어서, 안 나오면 알려 준다. */
 let said=null,sayt;
 const talk=t=>{const q=self.speechSynthesis,no=()=>say(/KAKAOTALK|NAVER|Instagram|; wv\)/i.test(navigator.userAgent)?'이 앱 안에서는 발음이 나오지 않아요. 메뉴에서 ‘다른 브라우저로 열기’를 눌러 주세요.':'이 기기에서 영어 발음을 읽지 못했어요. 핸드폰의 글자 읽어주기(TTS) 설정에 영어가 있는지 봐 주세요.');
@@ -295,6 +299,25 @@ V.cheer=()=>{const t=today(),m=plus(1),n=DAYS.find(x=>x.id>m&&!x.off),days=[[t,'
  if(n&&!DAYS.some(x=>x.id==m&&!x.off))days.push([n.id,`${n.md} ${D[n.i]}요일`]);
  if(!days.some(x=>x[0]==cd))cd=t;if(!WHO[from])from='mom';
  return pill(days,cd,'cd')+pill(Object.entries(WHO),from,'from')+`<p style="margin-bottom:14px">적어 두면 그날 메인화면과 오늘 할 일에 보여요. 저장은 저절로 돼요.</p><div class="two">${[['all','둘 다에게','card'],...Object.entries(KID).map(([k,c])=>[k,c.n+'에게','card '+c.c])].map(([k,l,c])=>{const key=`cheer-${cd}-${from}-${k}`;return `<section class="${c}"><h3><label for="${key}">${l}</label></h3><textarea id="${key}" data-n="${key}" rows="3" maxlength="300" placeholder="예: 점심 맛있게 먹고 이따 만나!"></textarea></section>`}).join('')}</div>`};
+/* ── 주간 요약: 체크, 독서 기록, 단어 카드에서 계산한다. 한 주는 월요일부터 일요일까지. ── */
+/* 방학 전에 적은 것은 첫 주에, 끝난 뒤에 적은 것은 마지막 주에 넣는다 */
+const weekOf=d=>{let w=0;while(w<7&&DAYS[(w+1)*5].id<=d)w++;return w};
+let wk=null;
+const sun=w=>{const d=new Date(DAYS[w*5].d);d.setDate(d.getDate()+6);return d.getMonth()+1+'/'+d.getDate()};
+const report=(k,w)=>{const c=KID[k],ds=DAYS.slice(w*5,w*5+5),on=ds.filter(x=>!x.off),n=on.reduce((s,x)=>s+stickers.done(x.id,k),0),st=on.filter(x=>stickers.got(x,k)).length,t=today(),
+ mine=p=>rows(`${p}-${k}-`).filter(r=>weekOf(r.v.d)==w).reverse(),b=mine('book'),bk=b.filter(r=>r.v.y=='book'),pp=b.filter(r=>r.v.y!='book'),
+ nw=mine('words').reduce((s,r)=>s+(Array.isArray(r.v.w)?r.v.w.length:0),0),bad=read(`oops-${k}-${ds[0].id}`)||[],
+ item=r=>`<li><b>${esc(r.v.t)}</b> <span class="sub">${md(r.v.d)}${r.v.y=='book'?'':' '+(KIND[r.v.y]?.[0]||'')}${r.v.y=='book'&&r.v.x?' · '+esc(r.v.x):''}</span></li>`;
+ return `<section class="card wkly ${c.c}"><h3><span class="${c.c}c">${c.n}</span><span class="cnt">스티커 ${st}장</span></h3>
+ <h4>한 공부 <span class="cnt">${n}/${on.length*T.length}</span></h4><div class="grid">${ds.map(x=>{const d=stickers.done(x.id,k);return `<span class="cell ${x.off?'off':stickers.got(x,k)?'got':x.id>t?'next':x.id==t?'now':'miss'}">${D[x.i]}<span class="spot">${x.off?'쉼':stickers.got(x,k)?stickers.art(x.id,k):x.id>t&&!d?'':d+'/'+T.length}</span></span>`}).join('')}</div>
+ <dl class="rows">${c.lab.map((l,j)=>`<div><dt>${l.replace(/\s*\d+\s*분/,'')}</dt><dd>${on.length}일 중 ${on.filter(x=>S.checks[`${x.id}-${k}-${j}`]).length}일</dd></div>`).join('')}</dl>
+ <h4>읽은 책 <span class="cnt">${bk.length}권</span></h4>${bk.length?`<ul>${bk.map(item).join('')}</ul>`:'<p class="sub">이번 주에 적은 책이 없어요.</p>'.replace('이번',w==weekOf(t)?'이번':'이')}
+ ${pp.length?`<h4>필사와 글쓰기 <span class="cnt">${pp.length}개</span></h4><ul>${pp.map(item).join('')}</ul>`:''}
+ <h4>자주 틀린 단어</h4>${bad.length?`<ul class="bad">${bad.slice(0,10).map(([e,o,m])=>`<li><span><b lang="en">${esc(e)}</b> ${esc(o)}</span><span class="cnt">${+m}번</span></li>`).join('')}</ul>${bad.length>10?`<p class="sub">이 밖에 ${bad.length-10}개가 더 있어요.</p>`:''}`:'<p class="sub">단어 카드에서 ‘몰랐어요’를 누른 단어가 여기에 모여요.</p>'}${nw?`<p class="sub">새로 넣은 단어 ${nw}개</p>`:''}</section>`};
+const weekly=()=>{const w=wk??weekOf(today());return `<div class="step">${btn('wk',w-1,'이전').replace('<button',w?'<button':'<button disabled')}<div><h2>${w+1}주차</h2><span class="sub">${DAYS[w*5].md}~${sun(w)}</span></div>${btn('wk',w+1,'다음').replace('<button',w<7?'<button':'<button disabled')}</div><div class="two">${Object.keys(KID).map(k=>report(k,w)).join('')}</div>`};
+V.weekly=()=>{wk=null;return '<div data-x="weekly"></div>'};
+/* 일요일 저녁 5시부터 메뉴의 설명이 바뀐다 */
+const ready=()=>{const n=new Date(),t=today();return n.getDay()==0&&n.getHours()>=17&&t>DAYS[0].id&&t<=iso(new Date(DAYS.at(-1).d.getTime()+2.5*864e5))?weekOf(t)+1+'주차 요약이 나왔어요':'한 공부, 읽은 책, 틀린 단어'};
 /* ── 공부 타이머: 시간은 계획의 '40분'과 시작 시각에서 읽는다 ── */
 const mins=(k,j)=>+(/(\d+)\s*분/.exec(KID[k].lab[j])||[])[1]||0;
 const clock=t=>{const[h,m]=t.split(':');return h*60+ +m};
@@ -349,7 +372,7 @@ miss(){deal('다시 볼 단어',sets().flatMap(r=>missed(r).map(w=>card(r.k,w)))
 flip(){game.up=!game.up;paint()},talk,
 yes(){step(true)},no(){step(false)},
 again(){Object.assign(game,{q:mix(game.miss),miss:[],i:0,up:false,round:game.round+1});paint()},
-quit(){game=null;redo()},
+quit(){game=null;redo()},wk(v){wk=+v;paint()},
 from(v){flush();from=v;store('-from',v);redo()},cd(v){flush();cd=v;redo()},
 go(v){const[id,k,j]=v.split('_'),t=tm[k];if(t&&!t.br)return t.id==id&&t.j==j?0:say('먼저 재고 있는 타이머를 끝내 주세요.');run(k,id,+j,mins(k,+j))},
 hold(k){const t=tm[k];if(!t)return;if(t.left==null)t.left=left(t);else{t.end=Date.now()+t.left;delete t.left}store('-timer',tm);awake();show()},
@@ -359,7 +382,7 @@ bmore(){const b=unring();run(b.k,b.id,b.j,5)},
 bnext(){const b=unring();run(b.k,b.id,b.n,mins(b.k,b.n))},
 bclose(){unring()},
 hear(){stickers.unmute();alarm();setTimeout(()=>say(stickers.heard()?'안 들리면 무음을 끄고, 소리가 나는 동안 음량 버튼을 올려 주세요.':'이 브라우저가 소리를 막고 있어요. 크롬이나 사파리로 열어 주세요.'),600)}};
-const step=ok=>{const c=game.q[game.i];if(!c||!game.up)return;if(game.round==1){mark(c,ok);if(ok)game.right++}if(!ok)game.miss.push(c);game.i++;game.up=false;if(game.i==game.q.length&&!game.miss.length)stickers.play(stickers.DING);paint();$('.flip')?.focus({preventScroll:true})};
+const step=ok=>{const c=game.q[game.i];if(!c||!game.up)return;if(game.round==1){mark(c,ok);if(ok)game.right++}if(!ok){game.miss.push(c);oops(c)}game.i++;game.up=false;if(game.i==game.q.length&&!game.miss.length)stickers.play(stickers.DING);paint();$('.flip')?.focus({preventScroll:true})};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-kidgo]');if(g){kid=g.dataset.kidgo;store('-kid',kid);open=null;return}
  const b=e.target.closest('[data-act]');if(!b){if(sure){sure=null;paint();show()}return}
  const{act,v}=b.dataset;if(!['del','stop'].includes(act))sure=null;
@@ -376,7 +399,7 @@ document.addEventListener('submit',e=>{const p=e.target.dataset?.form;if(!p)retu
   dr['words-'+kid]={};say(`단어 ${w.w.length}개를 남겼어요.`)}
  keepDraft();document.activeElement?.blur();redo()});
 /* ── 화면 채우기: sync()가 부른다 ── */
-const X={shelf,papers,list,table,counted};
+const X={shelf,papers,list,table,counted,weekly,ready};
 function paint(){$$('[data-x]').forEach(e=>fill(e,X[e.dataset.x]()));
  $$('[data-d]').forEach(e=>{const v=draft(e.closest('[data-form]').dataset.form)[e.dataset.d]||'';if(e!==document.activeElement&&e.value!=v)e.value=v});
  $$('[data-cheer]').forEach(e=>fill(e,bubble(e.dataset.cheer||today())));
@@ -384,7 +407,8 @@ function paint(){$$('[data-x]').forEach(e=>fill(e,X[e.dataset.x]()));
 IC.books=g(P('M3 40h42v5H3z','#8f4508'),P('M6 12h9v28H6z','#1b4fb5'),P('M16 6h9v34h-9z','#c02a14'),P('M26 14h8v26h-8z','#2f7d4a'),P('M35 15l7-2 4 26-7 1z','#83298f'),P('M6 17h9v3H6zM16 12h9v3h-9z','#fff'));
 IC.words=g('<rect x="13" y="5" width="30" height="24" rx="4" fill="#ffc06a" transform="rotate(8 28 17)"/>','<rect x="4" y="16" width="34" height="26" rx="4" fill="#1b4fb5"/>',`<path d="M12 35l5-13 5 13M14 31h6M27 35v-7a3 3 0 0 1 5 0v7" stroke="#fff" ${ST.replace('3.5','3')}/>`);
 IC.cheer=g(P('M5 7h38a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H24l-9 8v-8H5a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z','#f7932b'),P('M24 31q-13-8-10-15 4-6 10 0 6-6 10 0 3 7-10 15z','#c02a14'));
-TOP.books=['독서 기록장','<span data-read></span>'];TOP.words=['영어 단어 카드','뒤집으며 외우기'];TOP.cheer=['응원 한마디','엄마 아빠가 아이들에게'];
+IC.weekly=g('<rect x="6" y="8" width="36" height="36" rx="5" fill="#2f7d4a"/>','<rect x="11" y="19" width="26" height="20" rx="2" fill="#fff"/>',P('M15 31h4v5h-4zM22 27h4v9h-4zM29 22h4v14h-4z','#f7932b'),`<path d="M15 5v7M33 5v7" stroke="#2b1510" ${ST}/>`);
+TOP.weekly=['주간 요약','<span data-x="ready"></span>'];TOP.books=['독서 기록장','<span data-read></span>'];TOP.words=['영어 단어 카드','뒤집으며 외우기'];TOP.cheer=['응원 한마디','엄마 아빠가 아이들에게'];
 return{paint,busy:()=>!!(game||bell||Object.keys(tm).length),hear:()=>`<div class="acts mid">${btn('hear','','타이머 소리 들어보기','line')}</div>`,go:(id,k,j)=>mins(k,j)?btn('go',`${id}_${k}_${j}`,mins(k,j)+'분 시작','tgo'):''}})();
 function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART}</header>
 <div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div><div class="wrap topc" data-cheer></div>
