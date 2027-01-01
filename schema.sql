@@ -39,7 +39,7 @@ alter publication supabase_realtime add table public.family_state;
 
 -- 게임 내용. 공개하지 않으므로 저장소에는 올리지 않고 여기에만 둔다. name은 app.js의 PLAY와 같다.
 create table public.family_games (
-  name text primary key check (name in ('game', 'door', 'pull')),
+  name text primary key check (name ~ '^[a-z]{2,20}$'),
   html text not null,
   updated_at timestamptz not null default now()
 );
