@@ -87,17 +87,17 @@ const EDU=['kid1','kid2','morning','math','meeting','stickers','books','words','
 const tile=k=>`<a class="tile ${KID[k]?.c||''}" href="#${k}">${IC[k]}<span><b>${TOP[k][0]}</b><small>${TOP[k][1]}</small></span></a>`;
 /* ───────── 그림 ───────── */
 const tang=(x,y,r)=>`<ellipse cx="${x+3}" cy="${y+r*.9}" rx="${r}" ry="${r*.28}" fill="#7a3a10" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ff7a1a"/><path d="M${x-r*.7} ${y-r*.2}a${r*.8} ${r*.8} 0 0 1 ${r*.7}-${r*.55}" stroke="#ffc27a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${x} ${y-r}q${r*.6}-${r*.6} ${r}-${r*.1}q-${r*.6} ${r*.4}-${r} ${r*.1}z" fill="#2f7d4a"/>`;
-const flakes=[[330,40],[362,78],[398,30],[440,66],[476,34],[500,92],[350,118],[462,112],[420,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('');
+const flakes=[[330,40],[362,78],[398,30],[440,66],[476,34],[500,92],[350,118],[462,112],[420,100]].map(([x,y],i)=>`<circle class="flake" style="animation-duration:${9+i*4%5}s;animation-delay:-${i*2.3}s" cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('');
 const ART=`<svg viewBox="0 0 800 250" preserveAspectRatio="xMidYMax slice" role="img" aria-label="눈 오는 창가 책상 위의 책과 귤, 김이 나는 그릇">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#23386f"/><stop offset="1" stop-color="#6b7fc0"/></linearGradient><clipPath id="win"><rect x="306" y="12" width="216" height="168"/></clipPath></defs>
-<rect x="294" y="0" width="240" height="192" rx="6" fill="#fff3e0"/><g clip-path="url(#win)"><rect x="306" y="12" width="216" height="168" fill="url(#sky)"/><path d="M300 150q60-40 120-12t110-10v60H300z" fill="#dfe6fb"/><path d="M300 168q70-24 130-6t100-8v40H300z" fill="#fff"/><circle cx="462" cy="146" r="20" fill="#fff"/><circle cx="462" cy="118" r="13" fill="#fff"/><path d="M449 127h26v6h-26z" fill="#c02a14"/><circle cx="458" cy="116" r="1.8" fill="#222"/><circle cx="467" cy="116" r="1.8" fill="#222"/><path d="M463 120l12 2-12 2z" fill="#ff7a1a"/>${flakes}</g><path d="M410 12h8v168h-8z" fill="#fff3e0"/>
-<path d="M0 200h800v50H0z" fill="#a4521a"/><path d="M0 200h800v9H0z" fill="#c96f2b"/>
+<rect x="294" y="0" width="240" height="192" rx="6" fill="#fff3e0"/><g clip-path="url(#win)"><rect x="306" y="12" width="216" height="168" fill="url(#sky)"/><path d="M300 150q60-40 120-12t110-10v60H300z" fill="#dfe6fb"/><path d="M300 168q70-24 130-6t100-8v40H300z" fill="#fff"/><g class="snowman"><circle cx="462" cy="146" r="20" fill="#fff"/><circle cx="462" cy="118" r="13" fill="#fff"/><path d="M449 127h26v6h-26z" fill="#c02a14"/><circle cx="458" cy="116" r="1.8" fill="#222"/><circle cx="467" cy="116" r="1.8" fill="#222"/><path d="M463 120l12 2-12 2z" fill="#ff7a1a"/></g>${flakes}</g><path d="M410 12h8v168h-8z" fill="#fff3e0"/>
+<g class="peek"></g><path d="M0 200h800v50H0z" fill="#a4521a"/><path d="M0 200h800v9H0z" fill="#c96f2b"/>
 <path d="M196 196h118v18H196z" fill="#1b4fb5"/><path d="M304 199h10v12h-10z" fill="#fff"/><path d="M206 176h104v20H206z" fill="#83298f"/><path d="M206 179h9v14h-9z" fill="#fff"/><path d="M200 158h98v18h-98z" fill="#c02a14"/><path d="M288 161h10v12h-10z" fill="#fff"/><path d="M196 208h122v8H196z" fill="#5e2b0b" opacity=".5"/>
 <path d="M236 158l52-14 3 8-40 6z" fill="#ffd24d"/><path d="M288 144l12 1-9 7z" fill="#2b1510"/>
 ${tang(372,176,24)}${tang(420,172,27)}${tang(396,148,25)}<path d="M340 178h108l-14 42h-80z" fill="#7a3f17"/><path d="M340 178h108l-3 10H343z" fill="#99541f"/><path d="M352 198h86M356 209h78" stroke="#5e2b0b" stroke-width="3"/>
 ${tang(492,206,21)}
 <path d="M548 178h104q0 42-34 42h-36q-34 0-34-42z" fill="#fff3e0"/><path d="M618 220q34 0 34-42h-22q0 34-26 42z" fill="#e8cfae"/><ellipse cx="600" cy="178" rx="52" ry="11" fill="#c02a14"/><ellipse cx="590" cy="177" rx="13" ry="4" fill="#ffd24d"/><ellipse cx="617" cy="179" rx="10" ry="3.500" fill="#2f7d4a"/>
-<path d="M578 156q-12-16 0-30t0-28M604 152q-12-16 0-30t0-28M630 156q-12-16 0-30t0-28" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>
+<path class="steam" d="M578 156q-12-16 0-30t0-28M604 152q-12-16 0-30t0-28M630 156q-12-16 0-30t0-28" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>
 </svg>`;
 /* ───────── 화면 ───────── */
 const V={
@@ -412,7 +412,7 @@ IC.cheer=g(P('M5 7h38a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H24l-9 8v-8H5a3 3 0 0 1-3-3V
 IC.weekly=g('<rect x="6" y="8" width="36" height="36" rx="5" fill="#2f7d4a"/>','<rect x="11" y="19" width="26" height="20" rx="2" fill="#fff"/>',P('M15 31h4v5h-4zM22 27h4v9h-4zM29 22h4v14h-4z','#f7932b'),`<path d="M15 5v7M33 5v7" stroke="#2b1510" ${ST}/>`);
 TOP.weekly=['주간 요약','<span data-x="ready"></span>'];TOP.books=['독서 기록장','<span data-read></span>'];TOP.words=['영어 단어 카드','뒤집으며 외우기'];TOP.cheer=['응원 한마디','엄마 아빠가 아이들에게'];
 return{paint,busy:()=>!!(game||bell||Object.keys(tm).length),hear:()=>`<div class="acts mid">${btn('hear','','타이머 소리 들어보기','line')}</div>`,go:(id,k,j)=>mins(k,j)?btn('go',`${id}_${k}_${j}`,mins(k,j)+'분 시작','tgo'):''}})();
-function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART}</header>
+function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART.replace('<g class="peek">','<g class="peek">'+stickers.pic[4].s.replace('class="stk"','x="98" y="126" width="88" height="88"'))}</header>
 <div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div><div class="wrap topc" data-cheer></div>
 <main class="wrap"><section class="group"><h2>공부</h2><div class="tiles five">${EDU.map(tile).join('')}</div></section><section class="group"><h2>식단</h2><div class="tiles">${FOOD.map(tile).join('')}</div></section></main><footer class="wrap">${P0.foot}</footer>`}
 let last=null;
