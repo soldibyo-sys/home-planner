@@ -56,7 +56,7 @@ async function pull(){
  }
  online=true;rows.forEach(take);keep();sync();return true;
 }
-function sync(){$$('input[data-k]').forEach(e=>e.checked=!!val('checks',e.dataset.k));$$('textarea[data-n]').forEach(e=>{if(e!==document.activeElement)e.value=val('notes',e.dataset.n)||''});count();stickers.stick();extra.paint();where()}
+function sync(){$$('input[data-k]').forEach(e=>e.checked=!!val('checks',e.dataset.k));$$('textarea[data-n]').forEach(e=>{if(e!==document.activeElement)e.value=val('notes',e.dataset.n)||''});count();arcade.gates();stickers.stick();extra.paint();where()}
 function count(){$$('[data-c]').forEach(e=>{const a=$$('input[data-k]',e.closest('.card')||document);e.textContent=a.filter(x=>x.checked).length+'/'+a.length})}
 /* ───────── 조각 ───────── */
 const ck=(k,t,s='',u='')=>`<label class="ck"><input type="checkbox" id="${k}${u}" data-k="${k}"><span><span class="t">${t}</span>${s?`<small>${s}</small>`:''}</span></label>`;
@@ -338,7 +338,7 @@ const dock=document.createElement('div');dock.id='tm';document.body.append(dock)
 function show(){if(!P0.title||$('#login')){dock.innerHTML=dock._h='';return}
  const a=Object.keys(tm).filter(k=>KID[k]);
  fill(dock,a.map(k=>{const t=tm[k];return `<div class="${t.br?'br':''}"><span><small>${KID[k].n}</small>${t.br?'쉬는 시간':esc(task(k,t.id,t.j))}</span><b data-left="${k}"></b>${btn('hold',k,t.left==null?'멈춤':'계속')}${btn('stop',k,sure=='t'+k?'정말 끝내기':'그만')}</div>`}).join(''));
- document.body.style.paddingBottom=a.length?dock.offsetHeight+12+'px':'';
+ document.body.style.paddingBottom=a.length?dock.offsetHeight+12+'px':'';document.body.style.setProperty('--dock',dock.offsetHeight+'px');
  a.forEach(k=>{const e=$(`[data-left="${k}"]`,dock),s=mmss(left(tm[k]));if(e.textContent!=s)e.textContent=s});
  $$('[data-act=go]').forEach(b=>{const[id,k,j]=b.dataset.v.split('_'),t=tm[k],on=t&&!t.br&&t.id==id&&t.j==j;b.classList.toggle('on',!!on);b.textContent=on?'재는 중':mins(k,+j)+'분 시작'})}
 /* 누를 때까지 6초마다 여섯 번 울린다 */
@@ -351,7 +351,7 @@ function ring(){if(bell||!P0.title||$('#login'))return;const k=Object.keys(tm).f
  :[r?'쉬는 시간이에요!':'시간이 다 됐어요!',`${l}${/[가-힣]$/.test(l)&&(l.charCodeAt(l.length-1)-44032)%28?'을':'를'} 다 했나요?`,btn('bdone','',r?`다 했어요, ${r}분 쉬기`:'다 했어요','main')+btn('bmore','','5분 더 하기','line')];
  const e=document.createElement('div');e.id='bell';e.setAttribute('role','alertdialog');e.setAttribute('aria-labelledby','bellh');
  e.innerHTML=`<div class="pic">${stickers.pic[t.br?0:(t.j%2?3:6)].s}</div><p class="who">${KID[k].n}</p><p class="big" id="bellh">${h}</p><p>${esc(p)}</p><div class="acts mid">${b}${btn('bclose','','닫기','line')}</div>`;
- document.body.append(e);$('button',e).focus();alarm();let c=1;clearInterval(rep);rep=setInterval(()=>{if(!bell||++c>6)return clearInterval(rep);alarm()},6000)}
+ document.body.append(e);arcade.pause();$('button',e).focus();alarm();let c=1;clearInterval(rep);rep=setInterval(()=>{if(!bell||++c>6)return clearInterval(rep);alarm()},6000)}
 const unring=()=>{clearInterval(rep);$('#bell')?.remove();const b=bell;bell=null;stop(b.k);return b};
 const finish=b=>{const go=()=>stickers.won(()=>{put('checks',`${b.id}-${b.k}-${b.j}`,true);sync()});
  if(location.hash=='#today'){if(DAYS[at].id!=b.id){at=DAYS.findIndex(x=>x.id==b.id);draw()}go()}
@@ -411,16 +411,43 @@ IC.words=g('<rect x="13" y="5" width="30" height="24" rx="4" fill="#ffc06a" tran
 IC.cheer=g(P('M5 7h38a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H24l-9 8v-8H5a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z','#f7932b'),P('M24 31q-13-8-10-15 4-6 10 0 6-6 10 0 3 7-10 15z','#c02a14'));
 IC.weekly=g('<rect x="6" y="8" width="36" height="36" rx="5" fill="#2f7d4a"/>','<rect x="11" y="19" width="26" height="20" rx="2" fill="#fff"/>',P('M15 31h4v5h-4zM22 27h4v9h-4zM29 22h4v14h-4z','#f7932b'),`<path d="M15 5v7M33 5v7" stroke="#2b1510" ${ST}/>`);
 TOP.weekly=['주간 요약','<span data-x="ready"></span>'];TOP.books=['독서 기록장','<span data-read></span>'];TOP.words=['영어 단어 카드','뒤집으며 외우기'];TOP.cheer=['응원 한마디','엄마 아빠가 아이들에게'];
-return{paint,busy:()=>!!(game||bell||Object.keys(tm).length),hear:()=>`<div class="acts mid">${btn('hear','','타이머 소리 들어보기','line')}</div>`,go:(id,k,j)=>mins(k,j)?btn('go',`${id}_${k}_${j}`,mins(k,j)+'분 시작','tgo'):''}})();
+return{paint,busy:()=>!!(game||bell||$('#gm')||Object.keys(tm).length),hear:()=>`<div class="acts mid">${btn('hear','','타이머 소리 들어보기','line')}</div>`,go:(id,k,j)=>mins(k,j)?btn('go',`${id}_${k}_${j}`,mins(k,j)+'분 시작','tgo'):''}})();
+/* ───────── 게임 ─────────
+   게임 내용은 공개하지 않는다. family_game 테이블에 두고 로그인한 뒤에만 받아 온다.
+   화면 가득 띄우지만 앱은 뒤에 그대로 있어서 타이머와 저장이 계속된다. */
+const arcade=(()=>{
+/* true면 오늘 공부를 다 체크한 아이만 열 수 있다. 공부가 없는 날은 늘 열린다. */
+const AFTER_STUDY=false;
+let on=false;
+const day=()=>DAYS.find(x=>x.id==today()&&!x.off);
+const open=()=>!AFTER_STUDY||!day();
+/* 받아 둔 것이 있으면 바로 열고, 새 내용은 다음번에 쓴다 */
+const get=async()=>{const{data}=await sb.from('family_game').select('html').eq('id',1).maybeSingle(),h=data?.html;if(h)store('-game',h);return h};
+const fill=async d=>{const p=$('p',d);p.textContent='게임을 불러오고 있어요.';$('button',d).hidden=true;let h=load('-game',null);const q=get().catch(()=>null);h||=await q;
+ if(!d.isConnected)return;if(!h){p.textContent='게임을 불러오지 못했어요. 인터넷을 확인해 주세요.';$('button',d).hidden=false;return}
+ const f=document.createElement('iframe');f.title='2045 스텔스 스트라이크';f.srcdoc=h;f.addEventListener('load',()=>f.contentWindow.focus());$('.ld',d).replaceWith(f)};
+/* draw()가 부를 때마다 맞춘다. 이미 떠 있으면 건드리지 않아서 하던 판이 이어진다. */
+const show=()=>{const e=$('#gm');if(location.hash!='#game')on=false;else if(open())on=true;
+ if(!on)return e?.remove();if(e)return;
+ const d=document.createElement('div');d.id='gm';d.innerHTML=`<header class="bar"><div class="wrap">${$('#app .home').outerHTML}<h2>${TOP.game[0]}</h2></div></header><div class="ld"><p role="status"></p><button type="button" class="main" hidden>다시 불러오기</button></div>`;
+ document.body.append(d);$('button',d).addEventListener('click',()=>fill(d));fill(d)};
+const gate=()=>Object.entries(KID).map(([k,c])=>{const n=stickers.done(day().id,k),y=n==T.length;return `<section class="card ${c.c}"><h3><span class="${c.c}c">${c.n}</span><span class="cnt">${n}/${T.length}</span></h3><p>${y?'오늘 공부 끝! 출격할 수 있어요.':`${T.length-n}가지만 더 하면 열려요.`}</p><div class="acts">${y?'<button type="button" class="main" data-play="1">게임 하기</button>':'<a class="line" href="#today">할 일 보기</a>'}</div></section>`}).join('');
+TOP.game=['스텔스 스트라이크','2045년 전투기 게임'];
+IC.game=g(P('M24 3l4 14 17 13v5l-16-3-2 6 5 5v2H16v-2l5-5-2-6-16 3v-5l17-13z','#1b4fb5'),P('M24 3l4 14 17 13v5l-16-3-2 6 5 5v2h-8z','#5c8cf0'),P('M24 12q3 5 0 11-3-6 0-11z','#ffc62e'),P('M20 45h8l-4 3z','#f7932b'));
+V.game=()=>open()?'':'<p style="margin-bottom:14px">오늘 공부 4가지를 다 체크하면 열려요.</p><div class="two" data-gate></div>';
+document.addEventListener('click',e=>{if(e.target.closest('[data-play]')){on=true;show()}});
+return{show,gates:()=>$$('[data-gate]').forEach(e=>{const h=day()?gate():'';if(e._h!==h)e.innerHTML=e._h=h}),
+ /* 타이머가 울리면 게임 안의 일시정지를 누른다 */
+ pause:()=>{try{$('#gm iframe')?.contentDocument.getElementById('pz')?.click()}catch{}}}})();
 function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART.replace('<g class="peek">','<g class="peek">'+stickers.pic[4].s.replace('class="stk"','x="98" y="126" width="88" height="88"'))}</header>
 <div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div><div class="wrap topc" data-cheer></div>
-<main class="wrap"><section class="group"><h2>공부</h2><div class="tiles five">${EDU.map(tile).join('')}</div></section><section class="group"><h2>식단</h2><div class="tiles">${FOOD.map(tile).join('')}</div></section></main><footer class="wrap">${P0.foot}</footer>`}
+<main class="wrap"><section class="group"><h2>공부</h2><div class="tiles five">${EDU.map(tile).join('')}</div></section><section class="group"><h2>식단</h2><div class="tiles">${FOOD.map(tile).join('')}</div></section><section class="group"><h2>놀이</h2><div class="tiles">${tile('game')}</div></section></main><footer class="wrap">${P0.foot}</footer>`}
 let last=null;
 /* 글을 쓰는 중에는 화면을 새로 그리지 않는다 */
 const typing=()=>!!document.activeElement?.matches('textarea,input[type=text]');
 function draw(){const k=location.hash.slice(1),ok=!!TOP[k],r=ok?k:'home';
- $('#app').innerHTML=ok?`<header class="bar"><div class="wrap"><a class="home" href="#home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>메인</a><h1 tabindex="-1">${TOP[k][0]}</h1></div></header><main class="page wrap">${V[k]()}</main><nav class="more wrap" aria-label="다른 주제">${['today',...EDU,...FOOD].filter(x=>x!=k).map(x=>`<a href="#${x}">${TOP[x][0]}</a>`).join('')}</nav><footer class="wrap where"></footer>`:home();
- sync();if(last!==null&&last!==r){scrollTo(0,0);$('h1').focus({preventScroll:true})}last=r}
+ $('#app').innerHTML=ok?`<header class="bar"><div class="wrap"><a class="home" href="#home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>메인</a><h1 tabindex="-1">${TOP[k][0]}</h1></div></header><main class="page wrap">${V[k]()}</main><nav class="more wrap" aria-label="다른 주제">${['today',...EDU,...FOOD,'game'].filter(x=>x!=k).map(x=>`<a href="#${x}">${TOP[x][0]}</a>`).join('')}</nav><footer class="wrap where"></footer>`:home();
+ sync();if(last!==null&&last!==r){scrollTo(0,0);$('h1').focus({preventScroll:true})}last=r;arcade.show()}
 addEventListener('hashchange',()=>{flush();if(location.hash=='#today'){at=stickers.jump?DAYS.findIndex(x=>x.id==stickers.jump):cur();stickers.jump=null}draw()});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const{a,v}=b.dataset;
  if(a=='day')at=Math.min(DAYS.length-1,Math.max(0,at+ +v));else if(a=='mode')sm=v;else if(a=='week')mw=v=='all'?v:+v;else tab[a.slice(4)]=+v;

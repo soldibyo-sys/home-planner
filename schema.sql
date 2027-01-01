@@ -36,3 +36,15 @@ create trigger family_touch before update on public.family_state
   for each row execute function public.family_touch();
 
 alter publication supabase_realtime add table public.family_state;
+
+-- 게임 내용(html 한 개). 공개하지 않으므로 저장소에는 올리지 않고 여기에만 둔다.
+create table public.family_game (
+  id int primary key check (id = 1),
+  html text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.family_game enable row level security;
+revoke all on public.family_game from anon, authenticated;
+grant select on public.family_game to authenticated;
+create policy "family reads game" on public.family_game for select to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'family') = 'home');
