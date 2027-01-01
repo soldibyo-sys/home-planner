@@ -83,7 +83,7 @@ const TOP={
 today:['오늘 할 일',''],
 morning:['오전 시간표','9시부터 12시까지'],kid1:['계획','요일별 할 일, 과목별 전략'],kid2:['계획','요일별 할 일, 과목별 전략'],math:['8주 수학 진행표','이번 주 단원 확인'],meeting:['아이들과 정할 것','가족 회의 메모'],
 meals:['아침·점심 식단','주별 메뉴와 데우는 시간'],lunch:['점심 먹는 순서','아이들이 보는 안내'],prep:['점심 준비','전날 저녁, 출근 전'],shop:['점심 장보기','메뉴별로 살 것 체크']};
-const EDU=['kid1','kid2','morning','math','meeting','stickers','books','words','cheer'],FOOD=['meals','lunch','prep','shop'];
+const EDU=['kid1','kid2','morning','math','meeting','stickers','books','words'],FOOD=['meals','lunch','prep','shop'];
 const tile=k=>`<a class="tile ${KID[k]?.c||''}" href="#${k}">${IC[k]}<span><b>${TOP[k][0]}</b><small>${TOP[k][1]}</small></span></a>`;
 /* ───────── 그림 ───────── */
 const tang=(x,y,r)=>`<ellipse cx="${x+3}" cy="${y+r*.9}" rx="${r}" ry="${r*.28}" fill="#7a3a10" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ff7a1a"/><path d="M${x-r*.7} ${y-r*.2}a${r*.8} ${r*.8} 0 0 1 ${r*.7}-${r*.55}" stroke="#ffc27a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${x} ${y-r}q${r*.6}-${r*.6} ${r}-${r*.1}q-${r*.6} ${r*.4}-${r} ${r*.1}z" fill="#2f7d4a"/>`;
@@ -289,6 +289,8 @@ const counted=()=>{const p=parse(draft('words').x);return p.w.length||p.bad.leng
 const WHO={mom:'엄마',dad:'아빠'};let from=load('-from','mom'),cd=null;
 const cheers=id=>Object.keys(WHO).flatMap(w=>['all',...Object.keys(KID)].map(k=>[w,k,(S.notes[`cheer-${id}-${w}-${k}`]||'').trim()])).filter(a=>a[2]);
 const bubble=id=>{const a=cheers(id);return a.length?`<div class="chz"><span class="pic">${stickers.pic[5].s}</span><div>${a.map(([w,k,t])=>`<p><small>${WHO[w]}가${KID[k]?` ${KID[k].n}에게`:''}</small><span class="txt">${esc(t)}</span></p>`).join('')}</div></div>`:''};
+/* 메인화면 자리: 적은 말이 있으면 그 말, 없으면 적으러 가는 칸 */
+const slot=()=>{const b=bubble(today());return `<section class="group"><h2>엄마 아빠 한마디</h2><a class="say" href="#cheer">${b||`<div class="chz"><span class="pic">${IC.cheer}</span><div><p><span class="txt">오늘의 응원을 적어 주세요</span></p></div></div>`}<span class="line">${b?'더 적거나 고치기':'적으러 가기'}</span></a></section>`};
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 V.cheer=()=>{const t=today(),m=plus(1),n=DAYS.find(x=>x.id>m&&!x.off),days=[[t,'오늘 '+md(t)],[m,'내일 '+md(m)]];
  /* 내일 공부가 없으면 다음 공부하는 날도 미리 적을 수 있다 */
@@ -379,7 +381,7 @@ document.addEventListener('submit',e=>{const p=e.target.dataset?.form;if(!p)retu
 const X={shelf,papers,list,table,counted};
 function paint(){$$('[data-x]').forEach(e=>fill(e,X[e.dataset.x]()));
  $$('[data-d]').forEach(e=>{const v=draft(e.closest('[data-form]').dataset.form)[e.dataset.d]||'';if(e!==document.activeElement&&e.value!=v)e.value=v});
- $$('[data-cheer]').forEach(e=>fill(e,bubble(e.dataset.cheer||today())));
+ $$('[data-cheer]').forEach(e=>fill(e,e.dataset.cheer=='home'?slot():bubble(e.dataset.cheer)));
  $$('[data-read]').forEach(e=>e.textContent=Object.keys(KID).map(k=>`${KID[k].n} ${rows(`book-${k}-`).filter(r=>r.v.y=='book').length}권`).join(' · '));show()}
 IC.books=g(P('M3 40h42v5H3z','#8f4508'),P('M6 12h9v28H6z','#1b4fb5'),P('M16 6h9v34h-9z','#c02a14'),P('M26 14h8v26h-8z','#2f7d4a'),P('M35 15l7-2 4 26-7 1z','#83298f'),P('M6 17h9v3H6zM16 12h9v3h-9z','#fff'));
 IC.words=g('<rect x="13" y="5" width="30" height="24" rx="4" fill="#ffc06a" transform="rotate(8 28 17)"/>','<rect x="4" y="16" width="34" height="26" rx="4" fill="#1b4fb5"/>',`<path d="M12 35l5-13 5 13M14 31h6M27 35v-7a3 3 0 0 1 5 0v7" stroke="#fff" ${ST.replace('3.5','3')}/>`);
@@ -387,13 +389,13 @@ IC.cheer=g(P('M5 7h38a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H24l-9 8v-8H5a3 3 0 0 1-3-3V
 TOP.books=['독서 기록장','<span data-read></span>'];TOP.words=['영어 단어 카드','뒤집으며 외우기'];TOP.cheer=['응원 한마디','엄마 아빠가 아이들에게'];
 return{paint,hear:()=>`<div class="acts mid">${btn('hear','','타이머 소리 들어보기','line')}</div>`,go:(id,k,j)=>mins(k,j)?btn('go',`${id}_${k}_${j}`,mins(k,j)+'분 시작','tgo'):''}})();
 function home(){const x=DAYS[cur()],m=MEAL[x.w%4][x.i];return `<header class="hero"><div class="wrap"><h1 tabindex="-1">${P0.title}</h1><p>공부와 식단, 보고 싶은 주제를 누르세요.</p></div>${ART}</header>
-<div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div><div class="wrap topc" data-cheer></div>
+<div class="now"><div class="wrap"><a href="#today"><span><small>${rel(x)} · ${label(x)}</small><span class="big" style="display:block">점심은 ${main(m)}</span></span><span class="go">할 일 보기</span></a></div></div><div class="wrap topc" data-cheer="home"></div>
 <main class="wrap"><section class="group"><h2>공부</h2><div class="tiles five">${EDU.map(tile).join('')}</div></section><section class="group"><h2>식단</h2><div class="tiles">${FOOD.map(tile).join('')}</div></section></main><footer class="wrap">${P0.foot}</footer>`}
 let last=null;
 /* 글을 쓰는 중에는 화면을 새로 그리지 않는다 */
 const typing=()=>!!document.activeElement?.matches('textarea,input[type=text]');
 function draw(){const k=location.hash.slice(1),ok=!!TOP[k],r=ok?k:'home';
- $('#app').innerHTML=ok?`<header class="bar"><div class="wrap"><a class="home" href="#home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>메인</a><h1 tabindex="-1">${TOP[k][0]}</h1></div></header><main class="page wrap">${V[k]()}</main><nav class="more wrap" aria-label="다른 주제">${['today',...EDU,...FOOD].filter(x=>x!=k).map(x=>`<a href="#${x}">${TOP[x][0]}</a>`).join('')}</nav><footer class="wrap where"></footer>`:home();
+ $('#app').innerHTML=ok?`<header class="bar"><div class="wrap"><a class="home" href="#home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>메인</a><h1 tabindex="-1">${TOP[k][0]}</h1></div></header><main class="page wrap">${V[k]()}</main><nav class="more wrap" aria-label="다른 주제">${['today','cheer',...EDU,...FOOD].filter(x=>x!=k).map(x=>`<a href="#${x}">${TOP[x][0]}</a>`).join('')}</nav><footer class="wrap where"></footer>`:home();
  sync();if(last!==null&&last!==r){scrollTo(0,0);$('h1').focus({preventScroll:true})}last=r}
 addEventListener('hashchange',()=>{flush();if(location.hash=='#today'){at=stickers.jump?DAYS.findIndex(x=>x.id==stickers.jump):cur();stickers.jump=null}draw()});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const{a,v}=b.dataset;
