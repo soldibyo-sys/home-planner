@@ -435,8 +435,8 @@ const get=async k=>{let hit=null;try{hit=await(await shelf())?.match('game-'+k)}
 const fill=async(d,k)=>{const p=$('p',d);p.textContent='게임을 불러오고 있어요.';$('.main',d).hidden=true;const h=await get(k).catch(()=>null);
  if(!d.isConnected)return;if(!h){p.textContent='게임을 불러오지 못했어요. 인터넷을 확인해 주세요.';$('.main',d).hidden=false;return}
  const f=document.createElement('iframe');f.title=TOP[k][0];f.srcdoc=h;f.addEventListener('load',()=>{f.contentWindow.focus();if(WIDE.includes(k))watch(d,f.contentDocument)});$('.ld',d).replaceWith(f)};
-/* 게임 안에 메뉴 창(.scr)이 없으면 하는 중이다. 그동안은 메인 단추와 타이머 줄도 감춘다. */
-const watch=(d,g)=>{const set=()=>d.classList.toggle('play',!!g.getElementById('hud')&&!g.querySelector('.scr'));new MutationObserver(set).observe(g.body,{childList:true});set()};
+/* 게임 안에 메뉴 창(.scr)이나 지도(#map)가 없으면 하는 중이다. 그동안은 메인 단추와 타이머 줄도 감춘다. */
+const watch=(d,g)=>{const set=()=>d.classList.toggle('play',!!g.getElementById('hud')&&!g.querySelector('.scr,#map'));new MutationObserver(set).observe(g.body,{childList:true});set()};
 /* 전체 화면은 손가락으로 누른 순간에만 켤 수 있다. 아이폰은 지원하지 않아 가로로 돌린 화면만 꽉 채운다. 알림과 타이머도 보이게 문서 전체를 키운다. */
 const touch=matchMedia('(pointer:coarse)'),full=async()=>{if(!document.fullscreenEnabled||!touch.matches)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch{}};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],[data-full]');if(a&&(a.matches('[data-full]')||open()&&WIDE.includes(a.hash.slice(1))))full()});
